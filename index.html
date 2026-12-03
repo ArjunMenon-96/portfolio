@@ -13,20 +13,20 @@
 /* Layout: hero = statement left + live rails globe right (stacks on phone); then work timeline, owned areas, AI builds, contact. One column of reading width inside a wide frame. */
 :root{
   --bg:#E8E6D4; --surface:#F8F6EC; --fg:#3A1822; --muted:#6B5550; --line:#CFCBB2;
-  --accent:#6A2D3C; --globe:#F1EEDD; --dot:#8E8F68;
-  --ach:#9A5B0B; --wire:#B23A2E; --sepa:#2E55B8; --npss:#52642A; --usdc:#7A3F73;
+  --accent:#6A2D3C; --globe:#F1EEDD; --dot:#55602C;
+  --ach:#9A5B0B; --wire:#B23A2E; --sepa:#2E55B8; --npss:#52642A; --usdc:#7A3F73; --usdt:#0B7A68; --fps:#A8326E; --pix:#0E6E8C;
   --f-display:"Unbounded", "Bricolage Grotesque", system-ui, sans-serif;
   --f-body:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
-  --accent:#CDD39A; --globe:#2A171C; --dot:#7C6468;
-  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; color-scheme:dark}}
+  --accent:#CDD39A; --globe:#2A171C; --dot:#C9BF98;
+  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; --usdt:#6FD9C2; --fps:#F29AC6; --pix:#7FD0EA; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
-  --accent:#CDD39A; --globe:#2A171C; --dot:#7C6468;
-  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; color-scheme:dark}
+  --accent:#CDD39A; --globe:#2A171C; --dot:#C9BF98;
+  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; --usdt:#6FD9C2; --fps:#F29AC6; --pix:#7FD0EA; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -160,7 +160,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
     </div>
 
     <div class="stage">
-      <canvas id="globe" aria-label="Rotating globe showing payments moving between Bengaluru, Dubai, Singapore, London, Frankfurt, New York and San Francisco"></canvas>
+      <canvas id="globe" aria-label="Rotating world globe with illustrative payment routes across the Americas, Europe, Africa, the Middle East, Asia and Oceania"></canvas>
       <div class="nogl" id="nogl" hidden>3D view needs WebGL. The ledger below still runs.</div>
       <div class="ledger" aria-live="off">
         <header><span class="label">Live ledger</span><span class="label" id="count">0 settled</span></header>
@@ -183,7 +183,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
         <div>
           <h3>Product Manager, ScallopX</h3>
           <div class="org">Hybrid neobank and digital wallet for retail and business users</div>
-          <span class="outcome">$4M+ · ~2,100 transactions · payouts enabled in 50+ currencies, 70+ countries · 13+ rails</span>
+          <span class="outcome">$4M+ · ~2,100 transactions · payouts enabled in 50+ currencies, 70+ countries · pay-ins via SEPA, Faster Payments, ACH, Wire, NPSS, Pix + USDC/USDT</span>
           <ul>
             <li>Lead strategy and delivery across cross-border payments, multi-currency accounts, cards, eSIM and stablecoin-enabled products.</li>
             <li>Own wallet first-time-user conversion (up ~20-25%), Pay-In funding and Pay-Out journeys across fiat and on-chain flows, with defined SLAs and monitoring.</li>
@@ -247,7 +247,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
       <article class="build">
         <div class="label">Three.js · this page</div>
         <h3>Live rails globe</h3>
-        <p>The globe above simulates payments on five rails, each moving from initiated to screened to settled, with a ledger kept in step.</p>
+        <p>The globe above simulates payments on eight rails, each moving from initiated to screened to settled, with a ledger kept in step.</p>
         <div class="loop">Problem: show payments depth in five seconds, not five bullet points.</div>
       </article>
       <article class="build">
@@ -285,6 +285,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 (function(){
   // copy buttons
@@ -300,16 +301,21 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 
-  var HUBS={SFO:[37.77,-122.42,'San Francisco'],NYC:[40.71,-74.0,'New York'],LON:[51.5,-0.13,'London'],FRA:[50.11,8.68,'Frankfurt'],DXB:[25.2,55.27,'Dubai'],AUH:[24.45,54.38,'Abu Dhabi'],BLR:[12.97,77.59,'Bengaluru'],SIN:[1.35,103.82,'Singapore']};
+  var HUBS={SFO:[37.77,-122.42],NYC:[40.71,-74.0],TOR:[43.65,-79.38],MEX:[19.43,-99.13],BOG:[4.71,-74.07],LIM:[-12.05,-77.04],SAO:[-23.55,-46.63],BSB:[-15.79,-47.88],BUE:[-34.6,-58.38],
+    LON:[51.5,-0.13],MAN:[53.48,-2.24],FRA:[50.11,8.68],PAR:[48.86,2.35],MAD:[40.42,-3.7],WAW:[52.23,21.01],IST:[41.01,28.98],
+    LOS:[6.52,3.38],NBO:[-1.29,36.82],JNB:[-26.2,28.05],CAI:[30.04,31.24],
+    DXB:[25.2,55.27],AUH:[24.45,54.38],RUH:[24.71,46.68],BLR:[12.97,77.59],BOM:[19.08,72.88],KHI:[24.86,67.01],
+    SIN:[1.35,103.82],MNL:[14.6,120.98],JKT:[-6.21,106.85],HKG:[22.32,114.17],TYO:[35.68,139.69],SYD:[-33.87,151.21],AKL:[-36.85,174.76]};
+  function L(f,t,rail,ccy,type){var c={ACH:'--ach',Wire:'--wire',SEPA:'--sepa',NPSS:'--npss',USDC:'--usdc',USDT:'--usdt',FPS:'--fps',Pix:'--pix'}[rail];return {f:f,t:t,rail:rail,c:c,ccy:ccy,type:type}}
   var LANES=[
-    {f:'SFO',t:'NYC',rail:'ACH', c:'--ach', ccy:'USD',type:'Pay-In'},
-    {f:'NYC',t:'DXB',rail:'Wire',c:'--wire',ccy:'USD',type:'Pay-Out'},
-    {f:'FRA',t:'LON',rail:'SEPA',c:'--sepa',ccy:'EUR',type:'Pay-In'},
-    {f:'LON',t:'DXB',rail:'Wire',c:'--wire',ccy:'GBP',type:'Pay-In'},
-    {f:'AUH',t:'DXB',rail:'NPSS',c:'--npss',ccy:'AED',type:'Pay-In'},
-    {f:'SIN',t:'DXB',rail:'USDC',c:'--usdc',ccy:'USDC',type:'Off-ramp'},
-    {f:'DXB',t:'BLR',rail:'Wire',c:'--wire',ccy:'AED',type:'Pay-Out'},
-    {f:'FRA',t:'DXB',rail:'SEPA',c:'--sepa',ccy:'EUR',type:'Pay-In'}
+    L('SFO','NYC','ACH','USD','Pay-In'),L('NYC','TOR','Wire','CAD','Pay-Out'),L('NYC','MEX','Wire','MXN','Pay-Out'),L('NYC','BOG','Wire','COP','Pay-Out'),
+    L('SAO','BSB','Pix','BRL','Pay-In'),L('BUE','SAO','Pix','BRL','Pay-Out'),L('MEX','LIM','USDC','USDC','Off-ramp'),L('SAO','LOS','USDT','USDT','On-ramp'),
+    L('MAN','LON','FPS','GBP','Pay-In'),L('FRA','LON','SEPA','EUR','Pay-In'),L('PAR','FRA','SEPA','EUR','Pay-In'),L('MAD','FRA','SEPA','EUR','Pay-Out'),L('WAW','FRA','SEPA','EUR','Pay-In'),
+    L('LON','NYC','Wire','USD','Pay-Out'),L('LON','DXB','Wire','GBP','Pay-In'),L('FRA','IST','Wire','TRY','Pay-Out'),L('LON','LOS','USDC','USDC','Off-ramp'),
+    L('DXB','CAI','Wire','EGP','Pay-Out'),L('DXB','NBO','USDT','USDT','Off-ramp'),L('NBO','JNB','Wire','ZAR','Pay-Out'),
+    L('AUH','DXB','NPSS','AED','Pay-In'),L('RUH','DXB','Wire','SAR','Pay-In'),L('DXB','BLR','Wire','INR','Pay-Out'),L('DXB','BOM','Wire','INR','Pay-Out'),L('DXB','KHI','Wire','PKR','Pay-Out'),
+    L('SIN','DXB','USDC','USDC','Off-ramp'),L('SIN','MNL','Wire','PHP','Pay-Out'),L('SIN','JKT','Wire','IDR','Pay-Out'),L('SIN','HKG','USDT','USDT','On-ramp'),
+    L('HKG','TYO','Wire','JPY','Pay-Out'),L('SIN','SYD','Wire','AUD','Pay-Out'),L('SYD','AKL','Wire','NZD','Pay-Out'),L('TYO','SFO','USDC','USDC','On-ramp'),L('BLR','SIN','Wire','SGD','Pay-Out')
   ];
 
   // ledger (runs with or without WebGL)
@@ -332,7 +338,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
     // ledger-only loop
     (function tick(){var lane=LANES[Math.floor(Math.random()*LANES.length)],chip=addRow(lane);
       setTimeout(function(){setState(chip,'screened')},900);setTimeout(function(){setState(chip,'settled')},2000);
-      setTimeout(tick,reduce?2600:1300)})();
+      setTimeout(tick,reduce?2600:900)})();
     return;
   }
 
@@ -351,27 +357,42 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
   // occluding core + dotted shell
   var coreMat=new THREE.MeshBasicMaterial({color:tok('--globe')});
   spin.add(new THREE.Mesh(new THREE.SphereGeometry(R*0.995,64,48),coreMat));
-  var N=2400,pos=new Float32Array(N*3),g=Math.PI*(3-Math.sqrt(5));
-  for(var i=0;i<N;i++){var y=1-(i/(N-1))*2,rr=Math.sqrt(1-y*y),th=g*i;pos[i*3]=Math.cos(th)*rr*R;pos[i*3+1]=y*R;pos[i*3+2]=Math.sin(th)*rr*R}
-  var dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var dotMat=new THREE.PointsMaterial({color:tok('--dot'),size:0.022,sizeAttenuation:true});
-  spin.add(new THREE.Points(dg,dotMat));
+  var ga=Math.PI*(3-Math.sqrt(5));
+  function sphere(n){var out=[];for(var i=0;i<n;i++){var y=1-(i/(n-1))*2,rr=Math.sqrt(1-y*y),th=ga*i;out.push([Math.cos(th)*rr,y,Math.sin(th)*rr])}return out}
+  function cloud(list,mat){var pos=new Float32Array(list.length*3);list.forEach(function(p,i){pos[i*3]=p[0]*R;pos[i*3+1]=p[1]*R;pos[i*3+2]=p[2]*R});
+    var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));spin.add(new THREE.Points(geo,mat))}
+  var seaMat=new THREE.PointsMaterial({color:tok('--dot'),size:0.01,sizeAttenuation:true,transparent:true,opacity:.18});
+  var dc=document.createElement('canvas');dc.width=dc.height=32;var dx2=dc.getContext('2d');dx2.fillStyle='#fff';dx2.beginPath();dx2.arc(16,16,15,0,7);dx2.fill();
+  var dotMat=new THREE.PointsMaterial({color:tok('--dot'),size:0.036,sizeAttenuation:true,map:new THREE.CanvasTexture(dc),alphaTest:.4,transparent:true});
+  cloud(sphere(2600),seaMat);
+  // continents: paint land polygons on a flat map, keep only sphere points that fall on land
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(function(res){return res.json()}).then(function(topo){
+    var geo=topojson.feature(topo,topo.objects.land),W=1440,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.beginPath();
+    (geo.features||[geo]).forEach(function(f){var g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+      polys.forEach(function(poly){poly.forEach(function(ring){ring.forEach(function(c,i){var px=(c[0]+180)/360*W,py=(90-c[1])/180*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()})})});
+    x.fill('evenodd');var data=x.getImageData(0,0,W,H).data;
+    cloud(sphere(20000).filter(function(p){
+      var lat=Math.asin(p[1])*180/Math.PI,lon=Math.atan2(p[2],-p[0])*180/Math.PI-180;if(lon<-180)lon+=360;
+      var px=Math.min(W-1,Math.floor((lon+180)/360*W)),py=Math.min(H-1,Math.floor((90-lat)/180*H));
+      return lat>-62&&data[(py*W+px)*4+3]>127}),dotMat);
+  }).catch(function(){dotMat.size=0.022;cloud(sphere(2400),dotMat)});
 
   // hubs
   var hubMat=new THREE.MeshBasicMaterial({color:tok('--fg')}), hubV={};
   Object.keys(HUBS).forEach(function(k){var h=HUBS[k],v=ll(h[0],h[1],R);hubV[k]=v;
-    var m=new THREE.Mesh(new THREE.SphereGeometry(0.028,12,12),hubMat);m.position.copy(v);spin.add(m)});
+    var m=new THREE.Mesh(new THREE.SphereGeometry(0.019,12,12),hubMat);m.position.copy(v);spin.add(m)});
 
   // lanes
   var laneObjs=LANES.map(function(L){
-    var a=hubV[L.f],b=hubV[L.t],d=a.distanceTo(b),mid=a.clone().add(b).multiplyScalar(.5).normalize().multiplyScalar(R+0.12+d*0.42);
+    var a=hubV[L.f],b=hubV[L.t],d=a.distanceTo(b),mid=a.clone().add(b).multiplyScalar(.5).normalize().multiplyScalar(R+0.05+d*0.34);
     var curve=new THREE.QuadraticBezierCurve3(a,mid,b);
-    var mat=new THREE.LineBasicMaterial({color:tok(L.c),transparent:true,opacity:.6});
+    var mat=new THREE.LineBasicMaterial({color:tok(L.c),transparent:true,opacity:.72});
     spin.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)),mat));
     return {L:L,curve:curve,mat:mat};
   });
 
-  var packets=[],rings=[],packetGeo=new THREE.SphereGeometry(0.036,12,12),ringGeo=new THREE.RingGeometry(0.04,0.06,32);
+  var packets=[],rings=[],packetGeo=new THREE.SphereGeometry(0.03,12,12),ringGeo=new THREE.RingGeometry(0.04,0.06,32);
   function launch(){
     var o=laneObjs[Math.floor(Math.random()*laneObjs.length)];
     var mat=new THREE.MeshBasicMaterial({color:tok(o.L.c)}),m=new THREE.Mesh(packetGeo,mat);spin.add(m);
@@ -384,7 +405,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
   }
 
   // theme sync
-  function recolor(){coreMat.color.set(tok('--globe'));dotMat.color.set(tok('--dot'));hubMat.color.set(tok('--fg'));
+  function recolor(){coreMat.color.set(tok('--globe'));dotMat.color.set(tok('--dot'));seaMat.color.set(tok('--dot'));hubMat.color.set(tok('--fg'));
     laneObjs.forEach(function(o){o.mat.color.set(tok(o.L.c))})}
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
   new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -396,6 +417,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
   // drag to spin
   var drag=null,vel=0,base=reduce?0:0.0016;
   spin.rotation.y=-2.45;
+  for(var k=0;k<7;k++){launch();packets[packets.length-1].t=Math.random()*.7}
   canvas.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};vel=0;canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
     vel=dx*0.006;spin.rotation.y+=vel;world.rotation.x=Math.max(-.2,Math.min(.9,world.rotation.x+dy*0.004))});
@@ -409,7 +431,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
     var dt=Math.min(.05,(now-last)/1000);last=now;
     if(!visible||document.hidden) return;
     if(!drag){spin.rotation.y+=base+vel;vel*=.94}
-    nextLaunch-=dt; if(nextLaunch<=0){launch();nextLaunch=(reduce?2.4:0.9)+Math.random()*.6}
+    nextLaunch-=dt; if(nextLaunch<=0){launch();nextLaunch=(reduce?2:0.28)+Math.random()*.25}
     for(var i=packets.length-1;i>=0;i--){var p=packets[i];p.t+=dt/p.dur;
       if(!p.screened&&p.t>.45){p.screened=true;setState(p.chip,'screened')}
       if(p.t>=1){arrive(p);spin.remove(p.m);p.m.material.dispose();packets.splice(i,1);continue}
