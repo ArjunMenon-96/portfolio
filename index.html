@@ -1,1457 +1,425 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arjun Menon — Product Manager, Wallets & Digital Assets</title>
-  <style>
-    :root {
-      --bg:       #0c0c0c;
-      --surface:  #141414;
-      --surface2: #1e1e1e;
-      --border:   #303030;
-      --accent:   #efefef;   /* off-white — used for primary text accents */
-      --accent2:  #808080;   /* silver — secondary, lower-weight elements   */
-      --accent3:  #444444;   /* dark grey — tertiary / decorative           */
-      --text:     #e2e2e2;
-      --muted:    #686868;
-      --gradient: linear-gradient(135deg, #efefef 0%, #909090 100%);
-      --glow:     0 0 32px rgba(239, 239, 239, 0.07);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg); /* solid base — canvas sits above this */
-    }
-
-    body {
-      background: transparent; /* let #bg-canvas show through */
-      color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-/* Ensure all page content sits above the fixed canvas */
-    nav, section, footer, .resume-fab { position: relative; z-index: 2; }
-
-    /* ─── SCROLLBAR ─── */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
-
-    /* ─── NAV ─── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      background: transparent;
-      backdrop-filter: blur(0px);
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      padding: 0 2rem;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav-logo {
-      font-weight: 700;
-      font-size: 1.05rem;
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: 0.01em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.8rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.88rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--accent2); }
-
-    .nav-cta {
-      background: var(--accent);
-      color: #0c0c0c !important;
-      padding: 0.45rem 1.1rem;
-      border-radius: 6px;
-      font-weight: 700;
-      transition: background 0.2s, transform 0.2s !important;
-    }
-    .nav-cta:hover { background: #ffffff; transform: translateY(-1px); }
-
-    /* ─── HERO ─── */
-    #hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 100px 2rem 4rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* ── Etheral Shadow — fixed full-page base layer ── */
-    #etheral-container {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
-    }
-    /* Inner div is expanded by displacementScale on all sides so the
-       displaced pixels have room to move without clipping */
-    #etheral-inner {
-      position: absolute;
-      inset: -100px;
-      filter: url(#etheral-filter) blur(5px);
-    }
-    /* The colour + blob mask */
-    #etheral-blob {
-      width: 100%;
-      height: 100%;
-      background-color: rgba(210, 210, 210, 1);
-      mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
-      -webkit-mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
-      mask-size: cover;
-      -webkit-mask-size: cover;
-      mask-repeat: no-repeat;
-      -webkit-mask-repeat: no-repeat;
-      mask-position: center;
-      -webkit-mask-position: center;
-    }
-    /* Grain / noise texture overlay */
-    #etheral-noise {
-      position: absolute;
-      inset: 0;
-      background-image: url('https://framerusercontent.com/images/g0QcWrxr87K0ufOxIUFBakwYA8.png');
-      background-size: 240px;
-      background-repeat: repeat;
-      opacity: 0.45;
-      pointer-events: none;
-      mix-blend-mode: overlay;
-    }
-
-    /* Dark vignette — keeps text sharp without fully hiding the effect */
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        ellipse 90% 80% at 50% 50%,
-        rgba(10, 10, 10, 0.20) 0%,
-        rgba(10, 10, 10, 0.68) 100%
-      );
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 10;
-      max-width: 760px;
-      text-align: center;
-    }
-
-    .hero-content h1,
-    .hero-content .hero-subtitle,
-    .hero-content .hero-vision {
-      text-shadow: 0 0 32px rgba(10, 10, 10, 0.9), 0 2px 8px rgba(10, 10, 10, 0.75);
-    }
-
-    /* Scroll hint — fades in after 1.2 s */
-    .hero-hint {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      color: rgba(230, 230, 230, 0.38);
-      pointer-events: none;
-      animation: hintFadeIn 1s ease 1.4s both;
-    }
-    .hero-hint svg {
-      width: 18px; height: 18px;
-      stroke: currentColor; fill: none;
-      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
-      animation: hintBounce 2.2s ease-in-out infinite;
-    }
-    .hero-hint span {
-      font-size: 0.67rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-    }
-    @keyframes hintFadeIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-    @keyframes hintBounce {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(5px); }
-    }
-
-    .hero-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--accent);
-      padding: 0.35rem 1rem;
-      border-radius: 100px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 1.5rem;
-      animation: fadeUp 0.6s ease both;
-    }
-
-    .hero-tag::before {
-      content: '';
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent2);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.4); }
-    }
-
-    h1 {
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      font-weight: 800;
-      line-height: 1.15;
-      margin-bottom: 0.5rem;
-      animation: fadeUp 0.6s 0.1s ease both;
-    }
-
-    .name-gradient {
-      color: #ffffff;
-    }
-
-    .hero-subtitle {
-      font-size: 1.2rem;
-      color: var(--muted);
-      margin-bottom: 1.2rem;
-      animation: fadeUp 0.6s 0.2s ease both;
-    }
-
-    .hero-vision {
-      font-size: 1rem;
-      color: var(--accent2);
-      font-style: italic;
-      margin-bottom: 2rem;
-      animation: fadeUp 0.6s 0.3s ease both;
-      opacity: 0.9;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      animation: fadeUp 0.6s 0.4s ease both;
-    }
-
-    .btn {
-      padding: 0.75rem 1.8rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0c0c0c;
-      border: none;
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(239, 239, 239, 0.18); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-
-    /* ─── STAT STRIP ─── */
-    /* stats section */
-    #stats { /* light section */
-      background: rgba(10, 10, 10, 0.55);
-      border-top: 1px solid rgba(255,255,255,0.07);
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      padding: 2.5rem 2rem;
-    }
-
-    .stats-grid {
-      max-width: 900px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 2rem;
-      text-align: center;
-    }
-
-    .stat-item {}
-    .stat-num {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-    .stat-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: 0.3rem;
-    }
-
-    /* ─── SECTION COMMON ─── */
-    section {
-      padding: 6rem 2rem;
-      background: rgba(10, 10, 10, 0.50); /* semi-transparent — etheral shadow shows through */
-    }
-
-    .section-inner { max-width: 920px; margin: 0 auto; }
-
-    .section-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent2);   /* silver — clearly subordinate to the white h2 */
-      margin-bottom: 0.7rem;
-    }
-    .section-label::before {
-      content: '';
-      display: block;
-      width: 20px; height: 2px;
-      background: var(--accent2);
-      border-radius: 2px;
-    }
-
-    h2 {
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      font-weight: 800;
-      margin-bottom: 0.6rem;
-    }
-
-    .section-desc {
-      color: var(--muted);
-      max-width: 560px;
-      margin-bottom: 3rem;
-      font-size: 0.98rem;
-    }
-
-    /* ─── ABOUT ─── */
-    #about { background: rgba(14, 14, 14, 0.55); }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-      align-items: start;
-    }
-
-    .about-text p {
-      color: var(--muted);
-      margin-bottom: 1rem;
-      font-size: 0.97rem;
-      line-height: 1.75;
-    }
-
-    .about-text p strong { color: var(--text); }
-
-    .domain-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1.2rem;
-    }
-
-    /* Tier-1 tag — white border, off-white text */
-    .tag {
-      background: rgba(239, 239, 239, 0.06);
-      border: 1px solid rgba(239, 239, 239, 0.22);
-      color: var(--accent);
-      padding: 0.3rem 0.8rem;
-      border-radius: 100px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      transition: all 0.2s;
-      cursor: default;
-    }
-    .tag:hover {
-      background: rgba(239, 239, 239, 0.12);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    /* Tier-2 tag — grey border, silver text — clearly secondary */
-    .tag-green {
-      background: transparent;
-      border-color: rgba(128, 128, 128, 0.35);
-      color: var(--accent2);
-    }
-    .tag-green:hover {
-      background: rgba(128, 128, 128, 0.1);
-      border-color: var(--accent2);
-    }
-
-    .highlights-card {
-      background: rgba(10,10,10,0.70);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.8rem;
-    }
-
-    .highlight-item {
-      display: flex;
-      gap: 1rem;
-      align-items: flex-start;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .highlight-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .highlight-item:first-child { padding-top: 0; }
-
-    .hi-icon {
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      flex-shrink: 0;
-    }
-
-    .hi-icon-purple { background: rgba(239, 239, 239, 0.14); border: 1px solid rgba(239,239,239,0.18); }
-    .hi-icon-green  { background: rgba(239, 239, 239, 0.07); border: 1px solid rgba(239,239,239,0.10); }
-    .hi-icon-gold   { background: transparent;               border: 1px solid rgba(239,239,239,0.12); }
-
-    .hi-text strong {
-      display: block;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-    .hi-text span {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* ─── EXPERIENCE ─── */
-    .timeline {
-      position: relative;
-      padding-left: 2rem;
-    }
-
-    .timeline::before {
-      content: '';
-      position: absolute;
-      left: 0; top: 8px; bottom: 8px;
-      width: 2px;
-      background: linear-gradient(to bottom, var(--accent), var(--accent2));
-      border-radius: 2px;
-    }
-
-    .job {
-      position: relative;
-      margin-bottom: 3rem;
-      opacity: 0;
-      transform: translateX(-20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    .job.visible { opacity: 1; transform: translateX(0); }
-
-    .job::before {
-      content: '';
-      position: absolute;
-      left: -2.45rem; top: 6px;
-      width: 12px; height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--bg);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
-    }
-
-    .job-header {
-      background: rgba(14,14,14,0.72);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.4rem 1.6rem;
-      cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .job-header:hover {
-      border-color: var(--accent);
-      box-shadow: var(--glow);
-    }
-
-    .job-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .job-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
-    .job-company {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent2);
-      margin-top: 0.15rem;
-      letter-spacing: 0.01em;
-    }
-    .job-date {
-      font-size: 0.78rem;
-      color: var(--muted);
-      white-space: nowrap;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.7rem;
-      border-radius: 6px;
-    }
-
-    .job-toggle {
-      margin-top: 0.8rem;
-      font-size: 0.82rem;
-      color: var(--accent2);
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-    .job-toggle-icon { transition: transform 0.25s; }
-    .job.open .job-toggle-icon { transform: rotate(180deg); }
-
-    .job-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.4s ease;
-    }
-    .job.open .job-body { max-height: 600px; }
-
-    .job-bullets {
-      list-style: none;
-      padding: 1.2rem 1.6rem 0.2rem;
-    }
-    .job-bullets li {
-      position: relative;
-      padding-left: 1.2rem;
-      margin-bottom: 0.75rem;
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-    .job-bullets li::before {
-      content: '▸';
-      position: absolute;
-      left: 0;
-      color: var(--accent2);
-      font-size: 0.8rem;
-      top: 0.05em;
-    }
-    .job-bullets li strong { color: var(--text); }
-
-    /* ─── SKILLS ─── */
-    #skills { background: rgba(14, 14, 14, 0.55); }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.2rem;
-    }
-
-    .skill-card {
-      background: rgba(10,10,10,0.68);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-    }
-    .skill-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-3px);
-      box-shadow: var(--glow);
-    }
-
-    .skill-card-icon {
-      font-size: 1.4rem;
-      margin-bottom: 0.8rem;
-    }
-
-    .skill-card h3 {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--accent2);
-      margin-bottom: 0.8rem;
-    }
-
-    .skill-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .stag {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 0.25rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      transition: all 0.15s;
-      cursor: default;
-    }
-    .stag:hover { background: rgba(255, 255, 255, 0.07); color: var(--accent); border-color: rgba(255, 255, 255, 0.18); }
-
-    /* ─── EDUCATION & CERTS ─── */
-    .edu-certs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-    }
-
-    .card-list { display: flex; flex-direction: column; gap: 1rem; }
-
-    .edu-item, .cert-item {
-      background: rgba(14,14,14,0.70);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.2rem 1.4rem;
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      transition: border-color 0.2s;
-    }
-    .edu-item:hover, .cert-item:hover { border-color: var(--accent2); }
-
-    .ei-icon {
-      font-size: 1.4rem;
-      width: 42px; height: 42px;
-      background: var(--surface2);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .ei-title { font-size: 0.92rem; font-weight: 600; color: var(--text); }
-    .ei-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
-
-    /* ─── COMMUNITY ─── */
-    #community { background: rgba(14, 14, 14, 0.55); }
-
-    .community-card {
-      background: rgba(10,10,10,0.68);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem 2.4rem;
-      display: flex;
-      gap: 2rem;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .community-icon {
-      font-size: 2.5rem;
-      flex-shrink: 0;
-    }
-
-    .community-text strong { font-size: 1.1rem; }
-    .community-text p { color: var(--muted); font-size: 0.92rem; margin-top: 0.3rem; }
-
-    .lang-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .lang-item {
-      background: rgba(10,10,10,0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem;
-      text-align: center;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-    .lang-item:hover { border-color: var(--accent2); transform: translateY(-2px); }
-
-    .lang-name { font-size: 0.95rem; font-weight: 600; color: var(--text); }
-    .lang-level {
-      display: inline-block;
-      margin-top: 0.4rem;
-      font-size: 0.72rem;
-      color: var(--accent2);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
-      padding: 0.1rem 0.5rem;
-    }
-    .lang-level.native { color: var(--accent); background: rgba(255, 255, 255, 0.07); }
-
-    /* ─── VISION ─── */
-    #vision {
-      text-align: center;
-      background: rgba(10, 10, 10, 0.55);
-      border-top: 1px solid rgba(255,255,255,0.07);
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-
-    .vision-quote {
-      max-width: 680px;
-      margin: 0 auto;
-      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
-      font-style: italic;
-      line-height: 1.7;
-      color: var(--text);
-      position: relative;
-      padding: 2rem;
-    }
-
-    .vision-quote::before, .vision-quote::after {
-      content: '"';
-      font-size: 5rem;
-      color: var(--accent3);
-      opacity: 0.8;
-      position: absolute;
-      line-height: 1;
-    }
-    .vision-quote::before { top: 0; left: 0; }
-    .vision-quote::after { bottom: -0.5rem; right: 0; content: '"'; }
-
-    /* ─── CONTACT ─── */
-    #contact { background: rgba(14, 14, 14, 0.55); }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-    }
-
-    .contact-card {
-      background: rgba(10,10,10,0.68);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.3rem 1.5rem;
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-    .contact-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: var(--glow);
-    }
-
-    .cc-icon { font-size: 1.4rem; }
-    .cc-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .cc-value { font-size: 0.92rem; font-weight: 600; color: var(--text); margin-top: 0.1rem; }
-
-    /* ─── FOOTER ─── */
-    footer {
-      text-align: center;
-      padding: 2rem;
-      border-top: 1px solid rgba(255,255,255,0.07);
-      background: rgba(10,10,10,0.55);
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    footer span {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* ─── ANIMATIONS ─── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    /* ─── RESUME DOWNLOAD FAB ─── */
-    .resume-fab {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.65rem 1.15rem;
-      background: var(--accent);
-      color: #0c0c0c;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      border-radius: 100px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(239,239,239,0.15);
-      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-      white-space: nowrap;
-    }
-    .resume-fab:hover {
-      background: #ffffff;
-      transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.25);
-    }
-    .resume-fab:active { transform: translateY(-1px); }
-
-    .resume-fab svg {
-      width: 15px; height: 15px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-    }
-
-    /* ─── MOBILE ─── */
-    @media (max-width: 700px) {
-      .nav-links { display: none; }
-      .about-grid { grid-template-columns: 1fr; }
-      .edu-certs-grid { grid-template-columns: 1fr; }
-      .timeline { padding-left: 1.2rem; }
-      section { padding: 4rem 1.2rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arjun Menon · Product Manager, Payments &amp; Wallets</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Arjun Menon, product manager for payments, wallets and cross-border money movement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: hero = statement left + live rails globe right (stacks on phone); then work timeline, owned areas, AI builds, contact. One column of reading width inside a wide frame. */
+:root{
+  --bg:#E8E6D4; --surface:#F8F6EC; --fg:#3A1822; --muted:#6B5550; --line:#CFCBB2;
+  --accent:#6A2D3C; --globe:#F1EEDD; --dot:#8E8F68;
+  --ach:#9A5B0B; --wire:#B23A2E; --sepa:#2E55B8; --npss:#52642A; --usdc:#7A3F73;
+  --f-display:"Unbounded", "Bricolage Grotesque", system-ui, sans-serif;
+  --f-body:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
+  --accent:#CDD39A; --globe:#2A171C; --dot:#7C6468;
+  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
+  --accent:#CDD39A; --globe:#2A171C; --dot:#7C6468;
+  --ach:#F0B55A; --wire:#F28A7A; --sepa:#9DB8F2; --npss:#CDD39A; --usdc:#D6A6C4; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.015em}
+.label{font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* nav */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.mark{font:800 18px/1 var(--f-display);text-decoration:none;letter-spacing:-.02em}
+.top nav{display:flex;gap:20px;flex-wrap:wrap}
+.top nav a{font-size:14px;color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--fg)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding-block:24px 56px}
+.hero h1{font-size:clamp(36px,5.4vw,68px);line-height:1;font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
+.swap{display:inline-block;background:var(--accent);color:var(--bg);border-radius:99px;padding:0 .35em;font-size:.78em;vertical-align:.08em}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pills span{border:1.5px solid var(--accent);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:700}
+.pills span:first-child{background:var(--accent);color:var(--bg)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{max-width:34em;color:var(--muted);font-size:18px;margin:22px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn:hover{transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.stats b{display:block;font:700 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--muted)}
+
+.stage{position:relative;min-width:0}
+#globe{width:100%;aspect-ratio:1/1;max-width:100%;display:block;cursor:grab;touch-action:pan-y}
+#globe:active{cursor:grabbing}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:24px}
+.ledger{margin-top:-8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:13px/1.5 var(--f-mono);font-variant-numeric:tabular-nums}
+.ledger header{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ledger ol{list-style:none;margin:0;padding:0;display:grid;align-content:start;gap:4px;min-height:calc(5 * 1.5em + 16px)}
+.ledger li{display:grid;grid-template-columns:5.2em 4.6em minmax(0,1fr) auto;gap:10px;align-items:center;white-space:nowrap}
+.ledger li .amt{overflow:hidden;text-overflow:ellipsis}
+.rail{font-weight:500}
+.chip{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.05em}
+.s-initiated{color:var(--muted)} .s-screened{color:var(--ach)} .s-settled{color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* sections */
+section{padding-block:64px;border-top:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;margin-bottom:36px}
+.sec-head h2{font-size:clamp(24px,2.8vw,34px);line-height:1.05}
+.sec-head p{color:var(--muted);max-width:40em;margin:0}
+
+.timeline{display:grid;gap:0}
+.role{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;padding-block:28px;border-top:1px solid var(--line)}
+.role:first-child{border-top:0;padding-top:0}
+.when{font:500 13px/1.5 var(--f-mono);color:var(--muted)}
+.role h3{font-size:24px;line-height:1.15}
+.role .org{color:var(--muted);margin:4px 0 14px}
+.role ul{margin:0;padding-left:18px;display:grid;gap:6px;max-width:44em}
+.outcome{display:inline-block;margin:0 0 14px;font:500 13px/1.5 var(--f-mono);color:var(--accent)}
+
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.area{background:var(--surface);padding:26px;min-width:0}
+.area h3{font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.area h3 i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.area p{margin:0 0 12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font:12px/1.4 var(--f-mono);padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--fg)}
+
+.builds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.build{border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;background:var(--surface);min-width:0}
+.build h3{font-size:20px}
+.build p{margin:0;color:var(--muted)}
+.build .loop{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font:12px/1.6 var(--f-mono);color:var(--fg)}
+.build a{color:var(--accent);font-weight:600;text-decoration:none}
+.build a:hover{text-decoration:underline}
+
+.contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+.contact h2{font-size:clamp(28px,3.8vw,48px);line-height:1.08}
+.lines{display:grid;gap:12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.line code{font:14px/1.4 var(--f-mono);user-select:all;overflow-wrap:anywhere}
+.line button{font:500 12px/1 var(--f-mono);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;flex:none}
+footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .stage{max-width:520px;width:100%;margin:0 auto}
+  .sec-head,.role{grid-template-columns:minmax(0,1fr);gap:10px}
+  .builds{grid-template-columns:minmax(0,1fr)}
+  .contact{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .areas{grid-template-columns:minmax(0,1fr)}
+  .top nav{display:none}
+  .ledger li{grid-template-columns:4.6em 4.2em minmax(0,1fr) auto;gap:6px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
 </head>
-<body>
+<body style="margin:0">
 
-<!-- ETHERAL SHADOW — fixed base layer, sits behind everything -->
-<div id="etheral-container">
-  <div id="etheral-inner">
-    <svg style="position:absolute;width:0;height:0;overflow:hidden;">
-      <defs>
-        <filter id="etheral-filter">
-          <feTurbulence result="undulation" numOctaves="2" baseFrequency="0.0005,0.002" seed="0" type="turbulence"/>
-          <feColorMatrix id="etheral-hue" in="undulation" type="hueRotate" values="180"/>
-          <feColorMatrix in="dist" result="circulation" type="matrix" values="4 0 0 0 1  4 0 0 0 1  4 0 0 0 1  1 0 0 0 0"/>
-          <feDisplacementMap in="SourceGraphic" in2="circulation" scale="100" result="dist"/>
-          <feDisplacementMap in="dist" in2="undulation" scale="100" result="output"/>
-        </filter>
-      </defs>
-    </svg>
-    <div id="etheral-blob"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top">Arjun Menon</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a><a href="#areas">What I own</a><a href="#builds">Built with AI</a><a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="top">
+    <div>
+      <div class="label">Product manager · Payments, wallets, stablecoins · Ex-dev</div>
+      <h1 style="margin-top:14px">Fiat <span class="swap">⇄</span><br>On-chain</h1>
+      <div class="pills"><span>0→1 Expert</span><span>Payments</span><span>Wallets</span><span>Stablecoins</span><span>KYC/AML</span></div>
+      <p class="lede">7+ years across fintech, payments and digital assets. I own Pay-In and Pay-Out journeys, multi-currency wallets, KYC and AML onboarding, and the transaction lifecycle behind them. Before product, I wrote smart contracts for a living.</p>
+      <div class="cta">
+        <a class="btn primary" href="#contact">Get in touch</a>
+        <a class="btn" href="resume.pdf" download="Arjun Menon - Payments Product Manager.pdf">Resume ↓</a>
+        <a class="btn" href="https://www.linkedin.com/in/arjun-menon616/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+      <div class="stats">
+        <div><b>$4M+</b><span>~1,900 transactions in 6 months</span></div>
+        <div><b>13+</b><span>payment rails, 15+ currencies</span></div>
+        <div><b>~20-25%</b><span>wallet first-time-user conversion lift</span></div>
+        <div><b>$4.5M</b><span>TVL grown from zero</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="globe" aria-label="Rotating globe showing payments moving between Bengaluru, Dubai, Singapore, London, Frankfurt, New York and San Francisco"></canvas>
+      <div class="nogl" id="nogl" hidden>3D view needs WebGL. The ledger below still runs.</div>
+      <div class="ledger" aria-live="off">
+        <header><span class="label">Live ledger</span><span class="label" id="count">0 settled</span></header>
+        <ol id="ledger"></ol>
+        <div class="note">Illustrative corridors and simulated amounts. Drag the globe to spin it.</div>
+      </div>
+    </div>
   </div>
-  <div id="etheral-noise"></div>
 </div>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">Arjun Menon</div>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#education">Background</a></li>
-    <li><a href="#vision">Vision</a></li>
-    <li><a href="#contact" class="nav-cta">Contact</a></li>
-  </ul>
-</nav>
-
-<!-- HERO -->
-<section id="hero">
-
-  <!-- Vignette scrim — darkens edges so text stays legible over the etheral bg -->
-  <div class="hero-overlay"></div>
-
-  <div class="hero-content">
-    <div class="hero-tag">Product Manager · Wallets & Digital Assets</div>
-    <h1>Hi, I'm <span class="name-gradient">Arjun Menon</span></h1>
-    <p class="hero-subtitle">6+ years building payments, wallets & Web3 infrastructure at scale</p>
-    <p class="hero-vision">"Building financial systems where users control assets, compliance works invisibly, and crypto feels as simple as money."</p>
-    <div class="hero-actions">
-      <a href="#experience" class="btn btn-primary">View Experience</a>
-      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Work</h2>
+      <p>From blockchain developer to product manager. Each role moved closer to the customer and to real money in motion.</p>
     </div>
-  </div>
-
-  <!-- Scroll indicator -->
-  <div class="hero-hint">
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-    <span>Scroll to explore</span>
-  </div>
-
-</section>
-
-<!-- STATS -->
-<section id="stats">
-  <div class="stats-grid">
-    <div class="stat-item">
-      <div class="stat-num" data-target="6">0</div>
-      <div class="stat-label">Years Experience</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" data-target="1" data-suffix="M+">0</div>
-      <div class="stat-label">Ecosystem Users</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" data-prefix="$" data-target="4.5" data-suffix="M+">0</div>
-      <div class="stat-label">Total Value Locked</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" data-target="13" data-suffix="+">0</div>
-      <div class="stat-label">Payment Rails</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" data-target="40" data-suffix="%">0</div>
-      <div class="stat-label">Onboarding Lift</div>
-    </div>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="section-inner">
-    <div class="section-label">About</div>
-    <h2>Fintech Meets Web3</h2>
-    <p class="section-desc">A product builder who bridges traditional finance and decentralised infrastructure.</p>
-
-    <div class="about-grid reveal">
-      <div class="about-text">
-        <p>I'm a <strong>Product Manager</strong> with 6+ years building consumer fintech, payments, and digital asset products. I've led the development of onboarding journeys, multi-currency accounts, card programs, and transaction systems across neobanks and Web3 platforms — from zero-to-one launches to ecosystem scale.</p>
-        <p>My work sits at the intersection of <strong>user experience, compliance, and engineering</strong> — designing systems where regulation feels invisible, APIs are clean, and every transaction flow is built to last.</p>
-        <p>I've contributed to ecosystems serving <strong>1M+ users across 1,000+ tokens</strong>, driven <strong>$4.5M in TVL</strong>, scaled a wallet to <strong>4K+ users in 3 months</strong>, and cut partner integration time to <strong>under 14 days</strong>.</p>
-
-        <div class="domain-tags" style="margin-top:1.5rem;">
-          <div class="section-label" style="width:100%; margin-bottom: 0.5rem;">Domain expertise</div>
-          <span class="tag">Multi-currency Accounts</span>
-          <span class="tag">IBAN Systems</span>
-          <span class="tag">Card Issuance</span>
-          <span class="tag">Payment Networks</span>
-          <span class="tag">Cross-border Payments</span>
-          <span class="tag">PSP & Bank Integrations</span>
-          <span class="tag">Fiat On/Off Ramps</span>
-          <span class="tag">Wallet Infrastructure</span>
-          <span class="tag tag-green">KYC / AML</span>
-          <span class="tag tag-green">Onboarding Journeys</span>
-          <span class="tag tag-green">DeFi & Digital Assets</span>
-        </div>
-      </div>
-
-      <div class="highlights-card">
-        <div class="section-label" style="margin-bottom:1rem;">Key Highlights</div>
-
-        <div class="highlight-item">
-          <div class="hi-icon hi-icon-purple">🚀</div>
-          <div class="hi-text">
-            <strong>0 → 4K+ users in 3 months</strong>
-            <span>Scaled Scallop crypto wallet from launch to thousands of active users at record speed.</span>
-          </div>
-        </div>
-
-        <div class="highlight-item">
-          <div class="hi-icon hi-icon-green">💰</div>
-          <div class="hi-text">
-            <strong>$4.5M+ Total Value Locked</strong>
-            <span>Drove TVL growth through roadmap execution, liquidity integrations & ecosystem partnerships.</span>
-          </div>
-        </div>
-
-        <div class="highlight-item">
-          <div class="hi-icon hi-icon-gold">🌍</div>
-          <div class="hi-text">
-            <strong>Regulated Global Launches</strong>
-            <span>Launched wallet, payments, and stablecoin products in compliance with regulatory frameworks across global markets.</span>
-          </div>
-        </div>
-
-        <div class="highlight-item">
-          <div class="hi-icon hi-icon-purple">⚡</div>
-          <div class="hi-text">
-            <strong>40% Onboarding Activation Lift</strong>
-            <span>Improved first transaction activation through KYC-linked UX and flow optimisation.</span>
-          </div>
-        </div>
-
-        <div class="highlight-item">
-          <div class="hi-icon hi-icon-green">🔗</div>
-          <div class="hi-text">
-            <strong>&lt;14 Day Partner Integration</strong>
-            <span>Standardised onboarding playbooks cut Pay-In/Out partner integration time dramatically.</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="section-inner">
-    <div class="section-label">Experience</div>
-    <h2>Professional Journey</h2>
-    <p class="section-desc">Click any role to expand the full impact story.</p>
-
     <div class="timeline">
-
-      <div class="job" id="job1">
-        <div class="job-header" onclick="toggleJob('job1')">
-          <div class="job-title-row">
-            <div>
-              <div class="job-title">Product Manager</div>
-              <div class="job-company">ScallopX</div>
-            </div>
-            <div class="job-date">May 2024 – Present</div>
-          </div>
-          <div class="job-toggle">
-            <span>See details</span>
-            <span class="job-toggle-icon">▾</span>
-          </div>
-        </div>
-        <div class="job-body">
-          <ul class="job-bullets">
-            <li>Led product strategy and delivery of <strong>Scallop App</strong>, a hybrid neobank and Web3 wallet serving retail users through onboarding, payments, cards, multi-currency accounts, and digital asset journeys.</li>
-            <li>Designed <strong>KYC-linked onboarding flows</strong> integrating identity verification, AML checks, and compliance layers — improving onboarding completion and first transaction activation by <strong>40%</strong> through UX and transaction flow optimisation.</li>
-            <li>Worked closely with design and engineering to refine onboarding, funding, and transaction journeys using user feedback, behavioural insights, and iterative product improvements.</li>
-            <li>Owned end-to-end Pay-In and Pay-Out experiences, including <strong>multi-rail transaction flows</strong> across fiat and on-chain systems (ACH, Wire, SEPA, NPSS, and 9+ more).</li>
-            <li>Scaled Pay-In infrastructure across <strong>13+ rails</strong> with defined SLAs, monitoring systems, and incident playbooks to ensure operational reliability.</li>
-            <li>Reduced integration time to <strong>&lt;14 days</strong> for new Pay-In & Pay-Out partners by standardising onboarding flows, APIs, and integration playbooks.</li>
-            <li>Led <strong>Visa and Mastercard card issuance</strong> integration, working with BIN sponsors and processors using ISO 8583 and ISO 20022 standards.</li>
-            <li>Led cross-functional execution across engineering, design, compliance, banking partners, and external vendors to deliver roadmap commitments and product launches.</li>
-            <li>Partnered with engineering on APIs, transaction lifecycle design, and mobile release execution across iOS and Android.</li>
+      <article class="role">
+        <div class="when">May 2024 – Present</div>
+        <div>
+          <h3>Product Manager, ScallopX</h3>
+          <div class="org">Hybrid neobank and digital wallet for retail and business users</div>
+          <span class="outcome">$4M+ · ~1,900 transactions · 15+ currencies · 13+ rails</span>
+          <ul>
+            <li>Lead strategy and delivery across cross-border payments, multi-currency accounts, cards, eSIM and stablecoin-enabled products.</li>
+            <li>Own wallet first-time-user conversion (up ~20-25%), Pay-In funding and Pay-Out journeys across fiat and on-chain flows, with defined SLAs and monitoring.</li>
+            <li>Define fiat-to-crypto and crypto-to-fiat lifecycles: failure handling, refunds, disputes, reconciliation and settlement.</li>
+            <li>Turn KYC and AML requirements into product workflows: identity verification, wallet screening, transaction monitoring, sanctions controls.</li>
           </ul>
         </div>
-      </div>
-
-      <div class="job" id="job2">
-        <div class="job-header" onclick="toggleJob('job2')">
-          <div class="job-title-row">
-            <div>
-              <div class="job-title">Product Manager</div>
-              <div class="job-company">NetObjex (acquired by Kresus / Trevor Traina group)</div>
-            </div>
-            <div class="job-date">Dec 2021 – May 2024</div>
-          </div>
-          <div class="job-toggle">
-            <span>See details</span>
-            <span class="job-toggle-icon">▾</span>
-          </div>
-        </div>
-        <div class="job-body">
-          <ul class="job-bullets">
-            <li>Led the <strong>0 → 1 build and launch</strong> of Kresus SuperApp — a consumer wallet integrating digital assets, payments, DeFi, NFTs, and mini-app experiences.</li>
-            <li>Contributed to growth of a digital asset ecosystem serving <strong>1M+ users</strong>, supporting <strong>1,000+ tokens</strong> across multiple blockchain networks.</li>
-            <li>Scaled <strong>TVL from $0 to $4.5M</strong> through roadmap execution, ecosystem partnerships, liquidity integrations, and user-focused product improvements.</li>
-            <li>Led UX improvements across onboarding, asset management, and mini-app/dApp interactions — contributing to <strong>136K+ Web3 mini-app interactions</strong> and <strong>245K+ cross-app user engagements</strong>.</li>
-            <li>Conducted product discovery and iterative user research to identify friction points and optimise activation and growth funnels.</li>
-            <li>Defined product requirements for <strong>MPC-based wallet architecture, seedless recovery, and account abstraction</strong>-enabled security features to improve accessibility and user trust.</li>
-            <li>Worked closely with engineering and design to translate complex blockchain concepts into intuitive consumer experiences.</li>
-            <li>Defined smart contract and API requirements for secure <strong>cross-chain asset management</strong> and transaction flows.</li>
+      </article>
+      <article class="role">
+        <div class="when">Dec 2021 – May 2024</div>
+        <div>
+          <h3>Product Manager, NetObjex → Kresus</h3>
+          <div class="org">Acquired by Kresus · consumer Web3 super app</div>
+          <span class="outcome">TVL $0 → $4.5M · 136K+ mini-app interactions · 245K+ cross-app engagements</span>
+          <ul>
+            <li>Led the 0-to-1 build and launch of Kresus SuperApp: wallets, payments, DeFi and mini-apps on iOS and Android.</li>
+            <li>Shaped wallet architecture across onboarding, account abstraction, Vault subscriptions and dApp integrations.</li>
+            <li>Drove an MPC-based Vault: guardians and trustees, social recovery, transaction approvals, time-delayed withdrawals, granular permissions.</li>
+            <li>Multi-chain integrations including Base and Solana, plus gasless transactions.</li>
           </ul>
         </div>
-      </div>
-
-      <div class="job" id="job3">
-        <div class="job-header" onclick="toggleJob('job3')">
-          <div class="job-title-row">
-            <div>
-              <div class="job-title">Blockchain Developer</div>
-              <div class="job-company">BDI Plus · Freelance · BlockConnectorsLabs</div>
-            </div>
-            <div class="job-date">Jun 2019 – Dec 2021</div>
-          </div>
-          <div class="job-toggle">
-            <span>See details</span>
-            <span class="job-toggle-icon">▾</span>
-          </div>
-        </div>
-        <div class="job-body">
-          <ul class="job-bullets">
-            <li>Built & delivered a <strong>Hyperledger Fabric-based digitised insurance</strong> system at BDI Plus.</li>
-            <li>Enhanced exchange features for <strong>CGCX.io</strong> — improving deposits, withdrawals, and trading flows as exchange primitives.</li>
-            <li>Trained <strong>100+ professionals</strong> on blockchain systems and smart contract design.</li>
-            <li>Built foundational expertise in blockchain architecture, enterprise flows, and exchange operations.</li>
+      </article>
+      <article class="role">
+        <div class="when">Jun 2019 – Dec 2021</div>
+        <div>
+          <h3>Blockchain Developer</h3>
+          <div class="org">BDI Plus · BlockConnectorsLabs · freelance</div>
+          <ul>
+            <li>Built deposit, withdrawal and trading features for the CGCX.io exchange.</li>
+            <li>Delivered a digital insurance platform on Hyperledger Fabric.</li>
+            <li>Trained 100+ professionals on blockchain systems and smart contract design.</li>
           </ul>
         </div>
-      </div>
-
+      </article>
     </div>
   </div>
 </section>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="section-inner">
-    <div class="section-label">Skills</div>
-    <h2>Technical Toolkit</h2>
-    <p class="section-desc">Hover a skill to explore — I use all of these day-to-day.</p>
-
-    <div class="skills-grid">
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">🗺️</div>
-        <h3>Product & Strategy</h3>
-        <div class="skill-tags">
-          <span class="stag">Product Lifecycle</span>
-          <span class="stag">Roadmapping</span>
-          <span class="stag">GTM Strategy</span>
-          <span class="stag">KPI Design</span>
-          <span class="stag">Cross-functional Leadership</span>
-          <span class="stag">Stakeholder Management</span>
-        </div>
-      </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">💳</div>
-        <h3>Payments & FinTech</h3>
-        <div class="skill-tags">
-          <span class="stag">ACH / SEPA / Wire</span>
-          <span class="stag">Visa / Mastercard</span>
-          <span class="stag">ISO 8583 / 20022</span>
-          <span class="stag">BIN Sponsorship</span>
-          <span class="stag">PSP Integrations</span>
-          <span class="stag">Multi-currency Accounts</span>
-          <span class="stag">IBAN Systems</span>
-          <span class="stag">Fiat On/Off Ramps</span>
-        </div>
-      </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">⛓️</div>
-        <h3>Web3 & Blockchain</h3>
-        <div class="skill-tags">
-          <span class="stag">EVM / Layer-2</span>
-          <span class="stag">Smart Contracts</span>
-          <span class="stag">ERC Standards</span>
-          <span class="stag">DeFi Protocols</span>
-          <span class="stag">DEX / CEX</span>
-          <span class="stag">NFTs & RWA</span>
-          <span class="stag">MPC Wallets</span>
-          <span class="stag">Account Abstraction</span>
-          <span class="stag">Hyperledger Fabric</span>
-          <span class="stag">Cross-chain</span>
-          <span class="stag">Stablecoins</span>
-          <span class="stag">Custody Models</span>
-        </div>
-      </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">📋</div>
-        <h3>Compliance & Risk</h3>
-        <div class="skill-tags">
-          <span class="stag">KYC / AML</span>
-          <span class="stag">MiCA</span>
-          <span class="stag">MSB Frameworks</span>
-          <span class="stag">Identity Verification</span>
-          <span class="stag">Regulatory Design</span>
-          <span class="stag">Incident Playbooks</span>
-        </div>
-      </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">🔬</div>
-        <h3>Analytics & UX</h3>
-        <div class="skill-tags">
-          <span class="stag">User Journey Design</span>
-          <span class="stag">Onboarding Funnels</span>
-          <span class="stag">Conversion Optimisation</span>
-          <span class="stag">UX Experimentation</span>
-          <span class="stag">Product Discovery</span>
-          <span class="stag">On-chain Analytics</span>
-          <span class="stag">Figma</span>
-          <span class="stag">Usability Research</span>
-        </div>
-      </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-card-icon">🛠️</div>
-        <h3>Technical Tools</h3>
-        <div class="skill-tags">
-          <span class="stag">API Design</span>
-          <span class="stag">JIRA</span>
-          <span class="stag">Transaction Lifecycle</span>
-          <span class="stag">SLA Definition</span>
-          <span class="stag">Mobile Platforms</span>
-          <span class="stag">Liquidity Routing</span>
-        </div>
-      </div>
-
+<section id="areas">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What I own</h2>
+      <p>The parts of a payments product where a bad decision costs real money or a regulator's attention.</p>
+    </div>
+    <div class="areas">
+      <div class="area"><h3><i style="background:var(--sepa)"></i>Pay-In and Pay-Out</h3><p>Funding and payout journeys across bank rails and chains, with SLAs, retries and clear failure states.</p><div class="tags"><span>ACH</span><span>Wire</span><span>SEPA</span><span>NPSS</span><span>On/off-ramps</span><span>PSP APIs</span></div></div>
+      <div class="area"><h3><i style="background:var(--ach)"></i>Transaction lifecycle</h3><p>What happens after the user taps Send: holds, reconciliation, settlement, refunds and disputes.</p><div class="tags"><span>Reconciliation</span><span>Settlement</span><span>Refunds</span><span>Disputes</span></div></div>
+      <div class="area"><h3><i style="background:var(--wire)"></i>Compliance by design</h3><p>KYC and AML rules turned into onboarding and monitoring flows people can finish.</p><div class="tags"><span>KYC</span><span>AML</span><span>Sanctions</span><span>Wallet screening</span><span>Sumsub</span></div></div>
+      <div class="area"><h3><i style="background:var(--usdc)"></i>Wallets and custody</h3><p>Custodial and non-custodial wallets, MPC vaults, recovery and stablecoin flows.</p><div class="tags"><span>MPC</span><span>Account abstraction</span><span>EVM</span><span>Solidity</span><span>WalletConnect</span></div></div>
     </div>
   </div>
 </section>
 
-<!-- EDUCATION & CERTS -->
-<section id="education">
-  <div class="section-inner">
-    <div class="section-label">Background</div>
-    <h2>Education & Certifications</h2>
-
-    <div class="edu-certs-grid reveal">
-      <div>
-        <div class="section-label" style="margin-bottom:1rem;">Education</div>
-        <div class="card-list">
-          <div class="edu-item">
-            <div class="ei-icon">🎓</div>
-            <div>
-              <div class="ei-title">Blockchain Architect (Ethereum & Hyperledger)</div>
-              <div class="ei-sub">KBA, IIITMK · 2018 – 2019</div>
-            </div>
-          </div>
-          <div class="edu-item">
-            <div class="ei-icon">🏛️</div>
-            <div>
-              <div class="ei-title">Bachelor of Technology (B.Tech)</div>
-              <div class="ei-sub">University of Calicut · 2014 – 2018</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="section-label" style="margin-bottom:1rem;">Certifications</div>
-        <div class="card-list">
-          <div class="cert-item">
-            <div class="ei-icon">📜</div>
-            <div>
-              <div class="ei-title">Technical Product Management</div>
-              <div class="ei-sub">IIBA</div>
-            </div>
-          </div>
-          <div class="cert-item">
-            <div class="ei-icon">📐</div>
-            <div>
-              <div class="ei-title">Project Management Foundations</div>
-              <div class="ei-sub">PMI</div>
-            </div>
-          </div>
-          <div class="cert-item">
-            <div class="ei-icon">🔗</div>
-            <div>
-              <div class="ei-title">Certified Blockchain Architect</div>
-              <div class="ei-sub">IIITMK</div>
-            </div>
-          </div>
-        </div>
-      </div>
+<section id="builds">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Built with AI</h2>
+      <p>I prototype with Claude Code instead of wireframes. The loop is the same one I run as a PM: pick the problem, frame the prompt, judge the output, ship.</p>
+    </div>
+    <div class="builds">
+      <article class="build">
+        <div class="label">Three.js · this page</div>
+        <h3>Live rails globe</h3>
+        <p>The globe above simulates payments on five rails, each moving from initiated to screened to settled, with a ledger kept in step.</p>
+        <div class="loop">Problem: show payments depth in five seconds, not five bullet points.</div>
+      </article>
+      <article class="build">
+        <div class="label">Code-rendered film pipeline</div>
+        <h3>Woodblock Wisdom</h3>
+        <p>A YouTube Shorts channel where each Ukiyo-e film is drawn and scored in code, with an audit script that blocks publishing on loudness, captions and encoding.</p>
+        <a href="https://www.youtube.com/@woodblockwisdom" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+        <div class="loop">Judgment: an approval gate before every publish. Passing the audit does not mean it is good.</div>
+      </article>
+      <article class="build">
+        <div class="label">Internal review tool</div>
+        <h3>Animation review viewer</h3>
+        <p>A local tool for reviewing in-app loader animations: old and new side by side, approve or send back with a comment, and approved files sync to the release folder.</p>
+        <div class="loop">Outcome: design review moved from chat threads to one queue.</div>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- COMMUNITY & LANGUAGES -->
-<section id="community">
-  <div class="section-inner">
-    <div class="section-label">Community</div>
-    <h2>Community & Languages</h2>
-
-    <div class="community-card reveal">
-      <div class="community-icon">🏆</div>
-      <div class="community-text">
-        <strong>Top Product Management Voice on LinkedIn</strong>
-        <p>Recognised by LinkedIn with 1,850+ followers. Active contributor in product and Web3 communities — sharing insights on wallets, payments, consumer fintech, and product strategy.</p>
-      </div>
-    </div>
-
-    <div class="lang-grid reveal">
-      <div class="lang-item">
-        <div class="lang-name">Malayalam</div>
-        <div class="lang-level native">Native</div>
-      </div>
-      <div class="lang-item">
-        <div class="lang-name">English</div>
-        <div class="lang-level">Professional</div>
-      </div>
-      <div class="lang-item">
-        <div class="lang-name">Hindi</div>
-        <div class="lang-level">Professional</div>
-      </div>
-      <div class="lang-item">
-        <div class="lang-name">Chinese</div>
-        <div class="lang-level">Elementary</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- VISION -->
-<section id="vision">
-  <div class="section-inner" style="text-align:center;">
-    <div class="section-label" style="justify-content:center;">Vision</div>
-    <h2>What Drives Me</h2>
-    <div class="vision-quote reveal">
-      Building financial systems where users control assets, compliance works invisibly, and crypto feels as simple as money.
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
 <section id="contact">
-  <div class="section-inner">
-    <div class="section-label">Contact</div>
-    <h2>Let's Connect</h2>
-    <p class="section-desc">Open to roles in product leadership, Web3, payments, and digital asset infrastructure.</p>
-
-    <div class="contact-grid reveal">
-      <a class="contact-card" href="tel:+918089460980">
-        <div class="cc-icon">📱</div>
-        <div>
-          <div class="cc-label">Phone</div>
-          <div class="cc-value">+91 8089 460 980</div>
-        </div>
-      </a>
-      <a class="contact-card" href="mailto:menonnujra@gmail.com">
-        <div class="cc-icon">✉️</div>
-        <div>
-          <div class="cc-label">Email</div>
-          <div class="cc-value">menonnujra@gmail.com</div>
-        </div>
-      </a>
-      <a class="contact-card" href="https://linkedin.com/in/arjun-menon616" target="_blank" rel="noopener">
-        <div class="cc-icon">💼</div>
-        <div>
-          <div class="cc-label">LinkedIn</div>
-          <div class="cc-value">arjun-menon616</div>
-        </div>
-      </a>
+  <div class="wrap contact">
+    <div>
+      <div class="label">Bengaluru · Product, payments and wallets</div>
+      <h2 style="margin-top:12px">Building payments or wallets? Let's talk.</h2>
+    </div>
+    <div class="lines">
+      <div class="line"><code id="mail">menonnujra@gmail.com</code><button type="button" data-copy="mail">Copy</button></div>
+      <div class="line"><code id="li">linkedin.com/in/arjun-menon616</code><button type="button" data-copy="li">Copy</button></div>
     </div>
   </div>
 </section>
 
-<!-- RESUME DOWNLOAD FAB -->
-<a class="resume-fab" href="resume.pdf" download="Arjun_Menon_Resume.pdf">
-  <svg viewBox="0 0 24 24">
-    <path d="M12 3v13M7 11l5 5 5-5"/>
-    <path d="M5 21h14"/>
-  </svg>
-  Download Resume
-</a>
+<div class="wrap">
+  <footer><span>© 2026 Arjun Menon</span><span>Vibe-coded with Claude Code and three.js</span></footer>
+</div>
 
-<!-- FOOTER -->
-<footer>
-  <p>Designed & built for <span>Arjun Menon</span> · Product Manager, Wallets & Digital Assets · 2026</p>
-</footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  // ── Intersection Observer for reveal animations
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        observer.unobserve(e.target);
-      }
+(function(){
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var el=document.getElementById(b.dataset.copy), t=el.textContent;
+      var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)};
+      var sel=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+      try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}
     });
-  }, { threshold: 0.12 });
+  });
 
-  document.querySelectorAll('.reveal, .job').forEach(el => observer.observe(el));
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 
-  // ── Job accordion toggle
-  function toggleJob(id) {
-    const job = document.getElementById(id);
-    const wasOpen = job.classList.contains('open');
-    document.querySelectorAll('.job').forEach(j => j.classList.remove('open'));
-    if (!wasOpen) job.classList.add('open');
+  var HUBS={SFO:[37.77,-122.42,'San Francisco'],NYC:[40.71,-74.0,'New York'],LON:[51.5,-0.13,'London'],FRA:[50.11,8.68,'Frankfurt'],DXB:[25.2,55.27,'Dubai'],AUH:[24.45,54.38,'Abu Dhabi'],BLR:[12.97,77.59,'Bengaluru'],SIN:[1.35,103.82,'Singapore']};
+  var LANES=[
+    {f:'SFO',t:'NYC',rail:'ACH', c:'--ach', ccy:'USD',type:'Pay-In'},
+    {f:'NYC',t:'DXB',rail:'Wire',c:'--wire',ccy:'USD',type:'Pay-Out'},
+    {f:'FRA',t:'LON',rail:'SEPA',c:'--sepa',ccy:'EUR',type:'Pay-In'},
+    {f:'LON',t:'DXB',rail:'Wire',c:'--wire',ccy:'GBP',type:'Pay-In'},
+    {f:'AUH',t:'DXB',rail:'NPSS',c:'--npss',ccy:'AED',type:'Pay-In'},
+    {f:'SIN',t:'DXB',rail:'USDC',c:'--usdc',ccy:'USDC',type:'Off-ramp'},
+    {f:'DXB',t:'BLR',rail:'Wire',c:'--wire',ccy:'AED',type:'Pay-Out'},
+    {f:'FRA',t:'DXB',rail:'SEPA',c:'--sepa',ccy:'EUR',type:'Pay-In'}
+  ];
+
+  // ledger (runs with or without WebGL)
+  var list=document.getElementById('ledger'), countEl=document.getElementById('count'), settled=0, seq=0x3A10;
+  function money(ccy){var v=(Math.random()<.7?40+Math.random()*900:1000+Math.random()*24000);return ccy+' '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function addRow(lane){
+    var li=document.createElement('li'); seq+=1+Math.floor(Math.random()*40);
+    li.innerHTML='<span>TX'+seq.toString(16).toUpperCase()+'</span><span class="rail" style="color:var('+lane.c+')">'+lane.rail+'</span><span class="amt">'+money(lane.ccy)+' · '+lane.f+'→'+lane.t+'</span><span class="chip s-initiated">initiated</span>';
+    list.prepend(li); while(list.children.length>5) list.lastChild.remove();
+    return li.querySelector('.chip');
+  }
+  function setState(chip,s){chip.className='chip s-'+s;chip.textContent=s;if(s==='settled'){settled++;countEl.textContent=settled+' settled'}}
+
+  var hasGL=false;
+  try{var c=document.createElement('canvas');hasGL=!!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))&&!!window.THREE}catch(e){}
+
+  if(!hasGL){
+    document.getElementById('nogl').hidden=false;
+    document.getElementById('globe').style.visibility='hidden';
+    // ledger-only loop
+    (function tick(){var lane=LANES[Math.floor(Math.random()*LANES.length)],chip=addRow(lane);
+      setTimeout(function(){setState(chip,'screened')},900);setTimeout(function(){setState(chip,'settled')},2000);
+      setTimeout(tick,reduce?2600:1300)})();
+    return;
   }
 
-  // ── Animated stat counters
-  function animateCounter(el) {
-    const target = parseFloat(el.dataset.target);
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    const isFloat = target % 1 !== 0;
-    const duration = 1600;
-    const steps = 60;
-    const increment = target / steps;
-    let current = 0;
-    let step = 0;
+  document.getElementById('nogl').hidden=true;
+  var canvas=document.getElementById('globe');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(36,1,0.1,100); camera.position.set(0,0,6.4);
+  var R=1.6, world=new THREE.Group(); world.rotation.x=0.38; scene.add(world);
+  var spin=new THREE.Group(); world.add(spin);
 
-    const timer = setInterval(() => {
-      step++;
-      current = Math.min(increment * step, target);
-      el.textContent = prefix + (isFloat ? current.toFixed(1) : Math.floor(current).toLocaleString()) + suffix;
-      if (step >= steps) clearInterval(timer);
-    }, duration / steps);
+  function ll(lat,lon,r){var p=(90-lat)*Math.PI/180,t=(lon+180)*Math.PI/180;
+    return new THREE.Vector3(-r*Math.sin(p)*Math.cos(t), r*Math.cos(p), r*Math.sin(p)*Math.sin(t))}
+
+  // occluding core + dotted shell
+  var coreMat=new THREE.MeshBasicMaterial({color:tok('--globe')});
+  spin.add(new THREE.Mesh(new THREE.SphereGeometry(R*0.995,64,48),coreMat));
+  var N=2400,pos=new Float32Array(N*3),g=Math.PI*(3-Math.sqrt(5));
+  for(var i=0;i<N;i++){var y=1-(i/(N-1))*2,rr=Math.sqrt(1-y*y),th=g*i;pos[i*3]=Math.cos(th)*rr*R;pos[i*3+1]=y*R;pos[i*3+2]=Math.sin(th)*rr*R}
+  var dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var dotMat=new THREE.PointsMaterial({color:tok('--dot'),size:0.022,sizeAttenuation:true});
+  spin.add(new THREE.Points(dg,dotMat));
+
+  // hubs
+  var hubMat=new THREE.MeshBasicMaterial({color:tok('--fg')}), hubV={};
+  Object.keys(HUBS).forEach(function(k){var h=HUBS[k],v=ll(h[0],h[1],R);hubV[k]=v;
+    var m=new THREE.Mesh(new THREE.SphereGeometry(0.028,12,12),hubMat);m.position.copy(v);spin.add(m)});
+
+  // lanes
+  var laneObjs=LANES.map(function(L){
+    var a=hubV[L.f],b=hubV[L.t],d=a.distanceTo(b),mid=a.clone().add(b).multiplyScalar(.5).normalize().multiplyScalar(R+0.12+d*0.42);
+    var curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+    var mat=new THREE.LineBasicMaterial({color:tok(L.c),transparent:true,opacity:.6});
+    spin.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)),mat));
+    return {L:L,curve:curve,mat:mat};
+  });
+
+  var packets=[],rings=[],packetGeo=new THREE.SphereGeometry(0.036,12,12),ringGeo=new THREE.RingGeometry(0.04,0.06,32);
+  function launch(){
+    var o=laneObjs[Math.floor(Math.random()*laneObjs.length)];
+    var mat=new THREE.MeshBasicMaterial({color:tok(o.L.c)}),m=new THREE.Mesh(packetGeo,mat);spin.add(m);
+    packets.push({o:o,m:m,t:0,dur:1.8+o.curve.getLength()*.25,chip:addRow(o.L),screened:false});
+  }
+  function arrive(p){
+    var end=p.o.curve.v2,mat=new THREE.MeshBasicMaterial({color:tok(p.o.L.c),transparent:true,opacity:.9,side:THREE.DoubleSide});
+    var ring=new THREE.Mesh(ringGeo,mat);ring.position.copy(end);ring.lookAt(end.clone().multiplyScalar(2));spin.add(ring);
+    rings.push({m:ring,t:0});setState(p.chip,'settled');
   }
 
-  const statsObserver = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.querySelectorAll('[data-target]').forEach(animateCounter);
-        statsObserver.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.4 });
+  // theme sync
+  function recolor(){coreMat.color.set(tok('--globe'));dotMat.color.set(tok('--dot'));hubMat.color.set(tok('--fg'));
+    laneObjs.forEach(function(o){o.mat.color.set(tok(o.L.c))})}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
+  new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-  const statsSection = document.getElementById('stats');
-  if (statsSection) statsObserver.observe(statsSection);
+  // sizing
+  function size(){var w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  new ResizeObserver(size).observe(canvas); size();
 
+  // drag to spin
+  var drag=null,vel=0,base=reduce?0:0.0016;
+  spin.rotation.y=-2.45;
+  canvas.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};vel=0;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
+    vel=dx*0.006;spin.rotation.y+=vel;world.rotation.x=Math.max(-.2,Math.min(.9,world.rotation.x+dy*0.004))});
+  ['pointerup','pointercancel'].forEach(function(n){canvas.addEventListener(n,function(){drag=null})});
 
-  // ── Etheral Shadow — hue-rotate animation (replaces framer-motion animate) ──
-  (function initEtheralShadow() {
-    const hueMatrix = document.getElementById('etheral-hue');
-    if (!hueMatrix) return;
+  var visible=true,last=performance.now(),nextLaunch=0;
+  new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(canvas);
 
-    // Derived from demo params: scale=100, speed=90
-    // animationDuration = mapRange(90, 1, 100, 1000, 50) / 25
-    //   = (1000 + (89/99)*(-950)) / 25  ≈  5.84 seconds per full 360° rotation
-    const SECS_PER_ROTATION = 5.84;
-    let startTime = null;
-
-    function tick(now) {
-      if (!startTime) startTime = now;
-      const elapsed = (now - startTime) / 1000;
-      const hue = (elapsed / SECS_PER_ROTATION * 360) % 360;
-      hueMatrix.setAttribute('values', hue.toFixed(2));
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  })();
-
-  // ── Active nav highlight on scroll
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(s => {
-      if (window.scrollY >= s.offsetTop - 80) current = s.id;
-    });
-    navLinks.forEach(a => {
-      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent2)' : '';
-    });
-  }, { passive: true });
-
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!visible||document.hidden) return;
+    if(!drag){spin.rotation.y+=base+vel;vel*=.94}
+    nextLaunch-=dt; if(nextLaunch<=0){launch();nextLaunch=(reduce?2.4:0.9)+Math.random()*.6}
+    for(var i=packets.length-1;i>=0;i--){var p=packets[i];p.t+=dt/p.dur;
+      if(!p.screened&&p.t>.45){p.screened=true;setState(p.chip,'screened')}
+      if(p.t>=1){arrive(p);spin.remove(p.m);p.m.material.dispose();packets.splice(i,1);continue}
+      p.m.position.copy(p.o.curve.getPoint(p.t))}
+    for(var j=rings.length-1;j>=0;j--){var r=rings[j];r.t+=dt;var s=1+r.t*5;r.m.scale.set(s,s,s);r.m.material.opacity=Math.max(0,.9-r.t*.9);
+      if(r.t>1){spin.remove(r.m);r.m.material.dispose();rings.splice(j,1)}}
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
