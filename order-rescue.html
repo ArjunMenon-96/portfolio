@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Rescue · Arjun Menon</title>
+<meta name="description" content="A product concept for failed food deliveries: catch the failure early, get the customer fed, and investigate the rider separately.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: statement left + playable rescue right (stacks on phone), then label-left / reading-column-right rows, same grid as the homepage. */
+:root{
+  --bg:#E8E6D4; --surface:#F8F6EC; --fg:#3A1822; --muted:#6B5550; --line:#CFCBB2;
+  --accent:#6A2D3C; --map:#F1EEDD; --road:#D8D3BA; --bad:#B23A2E; --good:#52642A;
+  --f-display:"Unbounded", system-ui, sans-serif;
+  --f-body:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
+  --accent:#CDD39A; --map:#2A171C; --road:#4A2F36; --bad:#F28A7A; --good:#CDD39A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
+  --accent:#CDD39A; --map:#2A171C; --road:#4A2F36; --bad:#F28A7A; --good:#CDD39A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.mark{font:800 18px/1 var(--f-display);letter-spacing:-.02em;text-decoration:none;color:var(--fg)}
+.top a:last-child{font-size:14px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:32px 72px}
+h1{font-size:clamp(30px,4.1vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.035em}
+.lede{font-size:19px;max-width:32em;margin:24px 0}
+.status{color:var(--muted);font-size:15px;max-width:34em;margin:0}
+
+/* playable rescue */
+.play{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
+.play svg{display:block;width:100%;height:auto;background:var(--map)}
+.play text{font:600 13px var(--f-body);fill:var(--fg)}
+.road{stroke:var(--road);stroke-width:12;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rider{transition:transform .8s ease-in-out,opacity .3s}
+.msg{padding:20px;min-height:184px}
+.msg strong{display:block;font-size:19px;line-height:1.35}
+.msg p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.choice{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.choice button{font:600 15px/1 var(--f-body);min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.choice button:first-child{background:var(--accent);color:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.steps button{font:500 13px/1 var(--f-mono);min-height:48px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;padding:0 2px}
+.steps button:first-child{border-left:0}
+.steps button:hover{color:var(--fg)}
+.steps button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.steps button:focus-visible{outline-offset:-4px}
+.cap{font-size:14px;color:var(--muted);margin:10px 4px 0}
+
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;padding-block:48px;border-top:1px solid var(--line)}
+.row h2{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.row>div{max-width:43em;min-width:0}
+.row p{margin:0 0 16px}
+.row p:last-child,.row ul:last-child,.row table:last-child{margin-bottom:0}
+.row ul,.row ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px}
+.chat{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px 16px;margin:0 0 20px}
+.chat dt{font:500 14px/1.9 var(--f-mono);color:var(--muted)}
+.chat dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:16px}
+th{font-size:14px;font-weight:600;color:var(--muted)}
+th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+td:first-child{font-weight:600}
+.sum{font:700 clamp(19px,2.3vw,25px)/1.4 var(--f-display);letter-spacing:-.02em;margin-bottom:12px!important}
+.edge td:first-child{width:36%}
+.edge tbody+tbody th{padding-top:28px}
+.edge th{color:var(--accent);font-size:16px}
+footer{padding-block:28px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer p{margin:0 0 6px;max-width:60em}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:16px 48px}
+  .row{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:36px}
+}
+@media (max-width:560px){.play text{font-size:20px}.msg{min-height:210px}.choice button{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.rider{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="mark" href="index.html">Arjun Menon</a>
+  <a href="index.html">Back to portfolio</a>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>A refund closes the ticket.<br>A meal keeps the customer.</h1>
+      <p class="lede">My Zomato lunch was picked up five minutes away and never arrived. Order Rescue is my concept for catching that failure early and getting the customer fed.</p>
+      <p class="status">Self-initiated concept, December 2026. Not built or tested, and not affiliated with Zomato.</p>
+    </div>
+    <div>
+      <div class="play">
+        <svg viewBox="0 0 520 250" role="img" aria-label="Map showing the restaurant, the customer's home, the original rider and the replacement rider">
+          <path class="road" d="M90 170H430M260 170V45H470M90 170V225M430 170V225"/>
+          <circle cx="90" cy="170" r="13" fill="var(--fg)"/><text x="112" y="205">Restaurant</text>
+          <rect x="418" y="158" width="24" height="24" rx="5" fill="var(--fg)"/><text x="452" y="176">You</text>
+          <g class="rider" id="r1"><circle r="11" fill="var(--bad)" stroke="var(--surface)" stroke-width="3"/><text x="0" y="-19" text-anchor="middle">Rider 1</text></g>
+          <g class="rider" id="r2"><circle r="11" fill="var(--good)" stroke="var(--surface)" stroke-width="3"/><text x="0" y="-19" text-anchor="middle">Rider 2</text></g>
+        </svg>
+        <div class="msg" aria-live="polite">
+          <strong id="t"></strong><p id="d"></p>
+          <div class="choice" id="choice" hidden><button type="button" id="remake">Remake my order</button><button type="button" id="refund">Refund now</button></div>
+        </div>
+        <div class="steps" id="steps" role="group" aria-label="Minutes after pickup"></div>
+      </div>
+      <p class="cap">Tap through the minutes after pickup. Timings are illustrative.</p>
+    </div>
+  </div>
+
+  <section class="row">
+    <h2>What happened</h2>
+    <div>
+      <p>After about an hour, I opened the app and saw the rider moving away from me. The restaurant confirmed pickup. The rider told me the location wasn't clear.</p>
+      <dl class="chat">
+        <dt>2:20 PM</dt><dd>I ask support where my order is.</dd>
+        <dt>2:21 PM</dt><dd>I mention the location problem. The reply blames a slow kitchen and a slow rider.</dd>
+        <dt>2:22 PM</dt><dd>Support's call to the rider fails.</dd>
+        <dt>Later</dt><dd>Support asks for more time. I push, and get a refund.</dd>
+      </dl>
+      <p>The refund returned my money, but I still had no lunch. Support was trying to save the order when I needed them to save the meal.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>The gap</h2>
+    <div>
+      <p>Zomato's CEO says it removes <a href="https://www.storyboard18.com/brand-marketing/deepinder-goyal-zomato-terminates-5000-delivery-workers-every-month-86956.htm">about 5,000 riders a month</a>, mostly for fraud, and weighs disputes using <a href="https://www.outlookbusiness.com/news/inside-zomatos-karma-score-what-deepinder-goyal-reveals-about-fraud-refunds">customer and rider history</a>. Both act after the meal is lost.</p>
+      <p>I don't know whether my rider was lost or dishonest. The customer's problem is the same either way, so the rescue shouldn't wait for the answer.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>What I chose</h2>
+    <div>
+      <table>
+        <thead><tr><th>Option</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>Faster refunds</td><td>Keep as the minimum. The customer is still hungry.</td></tr>
+          <tr><td>Handover PIN</td><td>Later. It stops false "delivered" taps, but my rider never arrived.</td></tr>
+          <tr><td>Harsher penalties</td><td>No. They punish honest riders with a bad map pin.</td></tr>
+          <tr><td>Live rescue</td><td>Build first. It doesn't depend on why the rider failed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>More control, fairly</h2>
+    <div>
+      <ul>
+        <li><strong>An honest way out.</strong> A "can't complete" button lets a stuck rider return the food or hand it over, without penalty for a genuine reason.</li>
+        <li><strong>A pause on silence.</strong> A rider who is off route and unreachable gets a safety check, then no new orders until they respond.</li>
+        <li><strong>Action on patterns.</strong> Repeated unexplained failures go to human review, with an appeal.</li>
+      </ul>
+      <p>If the only choices are a penalty or disappearing, some riders will disappear.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Edge cases</h2>
+    <div>
+      <table class="edge">
+<tbody><tr><th colspan="2" scope="rowgroup">Rider</th></tr><tr><td>Accident or breakdown</td><td>Silence may mean trouble. A safety check comes before any pause.</td></tr><tr><td>Carrying two orders</td><td>Compare with the assigned route, not the straight line to one customer.</td></tr><tr><td>GPS drops or jumps</td><td>Never act on location alone. Wait for a second signal, such as no reply.</td></tr><tr><td>Rider 1 turns up late</td><td>Cancel the remake if cooking hasn't started. Otherwise the customer keeps both and pays once.</td></tr></tbody>
+<tbody><tr><th colspan="2" scope="rowgroup">Customer</th></tr><tr><td>Wrong map pin</td><td>Confirm the pin before sending Rider 2, or the second trip fails too.</td></tr><tr><td>No reply to the offer</td><td>After five minutes, cancel and refund, then tell them.</td></tr><tr><td>Repeated rescues</td><td>Trigger on system signals, not claims. Review accounts or customer-rider pairs that repeat.</td></tr></tbody>
+<tbody><tr><th colspan="2" scope="rowgroup">Supply</th></tr><tr><td>Kitchen closed or sold out</td><td>Offer a similar meal nearby, or a refund.</td></tr><tr><td>Rider 2 also fails</td><td>Refund at once and have a person call. No third attempt.</td></tr><tr><td>Rain, strike or map outage</td><td>Turn off remakes in that area. Warn customers and refund.</td></tr></tbody>
+<tbody><tr><th colspan="2" scope="rowgroup">Money</th></tr><tr><td>Cash on delivery</td><td>There is nothing to refund. Confirm no charge and still offer the remake.</td></tr><tr><td>Slow bank refund</td><td>Offer instant wallet credit, or the original method with an expected date.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Does it pay?</h2>
+    <div>
+      <p class="sum">Break-even: about 7 extra customers kept per 100 rescues</p>
+      <p>A rescue adds about ₹110 over a refund: ₹60 for priority delivery and ₹50 credit. A regular customer is worth about ₹1,620 a year, at three orders a month and ₹45 margin each. These are my assumptions, not Zomato's numbers.</p>
+      <p>Late arrivals make it harder. If one rescue in ten also pays for a second ₹400 meal, break-even rises to about 9, so rescue spend needs a cap.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>How I'd test it</h2>
+    <div>
+      <ol>
+        <li><strong>Two weeks, silent.</strong> Flag failing orders without acting, and count false alarms. This tests the riskiest assumption: that GPS can tell a failure from a detour.</li>
+        <li><strong>One city, randomised.</strong> Compare rescue with today's support on similar failed orders.</li>
+      </ol>
+      <p><strong>Main metric:</strong> share of failed orders where the customer is fed within 45 minutes of detection.</p>
+      <p><strong>Business check:</strong> 30-day reorder rate. <strong>Guardrails:</strong> false alarms, wrongly paused riders, cost per rescue.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Caveats</h2>
+    <div>
+      <ul>
+        <li><strong>It is weakest when demand peaks.</strong> Rain and rush hour cause more failures and leave fewer spare riders. Rescue suits isolated failures, not area-wide ones.</li>
+        <li><strong>25 minutes may be optimistic.</strong> A busy kitchen has to agree to jump the queue, and be paid for both meals.</li>
+        <li><strong>False alarms hurt people.</strong> A wrong pause costs a rider income, so it needs a fast way to clear it.</li>
+        <li><strong>One order is not proof of scale.</strong> I'd need failure rates and churn data before funding this.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why a payments PM cares</h2>
+    <div>
+      <p>A lost order behaves like a stuck payout. Detect it before the customer does, give them a clear way forward, and investigate the cause separately.</p>
+    </div>
+  </section>
+
+<footer><p>Based on one personal order and public reporting. Zomato's internal detection and support rules are not public.</p><p>© 2026 Arjun Menon</p></footer>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  // r1 / r2: [x, y] on the map, or null when not shown
+  var S=[
+    {m:0, t:'Your order is on the way',d:'Rider 1 has your food and is five minutes away.',r1:[130,170]},
+    {m:6, t:'Checking on your rider',d:'Rider 1 is off route. The system calls them and asks for a reason.',r1:[260,85]},
+    {m:8, t:'Your rider is off route. This is on us.',d:'A fresh order can reach you in about 25 minutes.',r1:[370,45],ask:true},
+    {m:20,t:'Your new order is being made',d:'Rider 2 is waiting at the restaurant. Rider 1 gets no new orders until they respond.',r1:[455,45],r2:[130,170]},
+    {m:33,t:'Lunch is here',d:'You never had to contact support. What happened to Rider 1 is reviewed separately.',r1:[455,45],r2:[400,170]}
+  ];
+  function put(el,p){el.style.opacity=p?1:0;if(p)el.style.transform='translate('+p[0]+'px,'+p[1]+'px)'}
+  function press(i){[].forEach.call($('steps').children,function(b,j){b.setAttribute('aria-pressed',i===j)})}
+  function show(i){var s=S[i];$('t').textContent=s.t;$('d').textContent=s.d;$('choice').hidden=!s.ask;put($('r1'),s.r1);put($('r2'),s.r2);press(i)}
+  S.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=s.m+' min';b.addEventListener('click',function(){show(i)});$('steps').appendChild(b)});
+  $('remake').addEventListener('click',function(){show(3);$('steps').children[3].focus()});
+  $('refund').addEventListener('click',function(){$('t').textContent='Refund started';$('d').textContent='No chat and no negotiation. Tap 8 min to choose again.';$('choice').hidden=true;$('steps').children[2].focus()});
+  put($('r2'),[130,170]);
+  show(2);
+})();
+</script>
+</body>
+</html>
