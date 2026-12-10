@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Order Rescue · Arjun Menon</title>
 <meta name="description" content="A product concept for failed food deliveries: catch the failure early, get the customer fed, and investigate the rider separately.">
@@ -17,12 +18,6 @@
   --f-body:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
-  --accent:#CDD39A; --map:#2A171C; --road:#4A2F36; --bad:#F28A7A; --good:#CDD39A; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1F1215; --surface:#2C1A1F; --fg:#F3EFE0; --muted:#BFAFA6; --line:#4A2F36;
-  --accent:#CDD39A; --map:#2A171C; --road:#4A2F36; --bad:#F28A7A; --good:#CDD39A; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -37,6 +32,8 @@ h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:32px 72px}
 h1{font-size:clamp(30px,4.1vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.035em}
+.brand{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:500 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.brand img{display:block;width:auto}
 .lede{font-size:19px;max-width:32em;margin:24px 0}
 .status{color:var(--muted);font-size:15px;max-width:34em;margin:0}
 
@@ -98,6 +95,7 @@ footer p{margin:0 0 6px;max-width:60em}
 <main class="wrap">
   <div class="hero">
     <div>
+      <p class="brand">Case study <span aria-hidden="true">·</span> <img src="logo-zomato.svg" alt="Zomato" height="16"></p>
       <h1>A refund closes the ticket.<br>A meal keeps the customer.</h1>
       <p class="lede">My Zomato lunch was picked up five minutes away and never arrived. Order Rescue is my concept for catching that failure early and getting the customer fed.</p>
       <p class="status">Self-initiated concept, December 2026. Not built or tested, and not affiliated with Zomato.</p>

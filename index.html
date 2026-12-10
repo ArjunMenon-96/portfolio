@@ -320,6 +320,7 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
 .cap span{font:500 12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
 .feat{--c:rgba(255,255,255,.75);--z:26px;display:block;margin-top:8px;padding:clamp(32px,6vw,80px);text-decoration:none;color:#fff;background:linear-gradient(var(--c),var(--c)) 0 0/var(--z) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px var(--z) no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/var(--z) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--z) no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/var(--z) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--z) no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/var(--z) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--z) no-repeat,radial-gradient(70% 90% at 30% 40%,rgba(90,110,255,.25),transparent 70%);transition:background .3s}
 .feat:hover{--c:#fff}
+.feat+.feat{margin-top:24px}
 .feat .k{display:block;font:500 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
 .feat .ft{max-width:20ch;margin-bottom:30px}
 .feat .go{display:inline-block;font:700 15px/1 var(--f-body);padding-bottom:5px;border-bottom:1.5px solid #fff}
@@ -458,7 +459,7 @@ body{background:linear-gradient(180deg,#191DCE 0px,#1418B2 230px,#0E1196 470px,#
   <nav class="mlinks" aria-label="Sections">
       <a href="#work"><span>01</span>Work</a>
       <a href="#areas"><span>02</span>What I own</a>
-      <a href="#case"><span>03</span>Case study</a>
+      <a href="#case"><span>03</span>Case studies</a>
       <a href="#contact"><span>04</span>Contact</a>
   </nav>
   <div class="mfoot">
@@ -468,7 +469,7 @@ body{background:linear-gradient(180deg,#191DCE 0px,#1418B2 230px,#0E1196 470px,#
 <nav class="idx" aria-label="Sections">
   <a href="#work" aria-label="Work"><span class="n">01</span><span class="lbl">Work</span></a>
   <a href="#areas" aria-label="What I own"><span class="n">02</span><span class="lbl">What I own</span></a>
-  <a href="#case" aria-label="Case study"><span class="n">03</span><span class="lbl">Case study</span></a>
+  <a href="#case" aria-label="Case studies"><span class="n">03</span><span class="lbl">Case studies</span></a>
   <a href="#contact" aria-label="Contact"><span class="n">04</span><span class="lbl">Contact</span></a>
 </nav>
 
@@ -522,10 +523,15 @@ body{background:linear-gradient(180deg,#191DCE 0px,#1418B2 230px,#0E1196 470px,#
 
 <section id="case" class="s">
   <div class="wrap">
-    <div class="tagline"><span class="brk">03</span>Case study</div>
+    <div class="tagline"><span class="brk">03</span>Case studies</div>
     <a class="feat" href="order-rescue.html">
       <span class="k">Self-initiated · playable demo · Order Rescue</span>
       <span class="big ft">A refund closes the ticket.<br><em>A meal keeps the customer.</em></span>
+      <span class="go">Open the case study →</span>
+    </a>
+    <a class="feat" href="bro.html">
+      <span class="k">Product study · playable demo · Bro app</span>
+      <span class="big ft">The best app was the one<br><em>that let me skip the others.</em></span>
       <span class="go">Open the case study →</span>
     </a>
   </div>
@@ -679,11 +685,6 @@ body{background:linear-gradient(180deg,#191DCE 0px,#1418B2 230px,#0E1196 470px,#
     rings.push({m:ring,t:0});setState(p.chip,'settled');
   }
 
-  // theme sync
-  function recolor(){coreMat.color.set(tok('--globe'));dotMat.color.set(tok('--dot'));seaMat.color.set(tok('--dot'));hubMat.color.set(tok('--fg'));
-    laneObjs.forEach(function(o){o.mat.color.set(tok(o.L.c))})}
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
-  new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
   // sizing
   function size(){var w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}

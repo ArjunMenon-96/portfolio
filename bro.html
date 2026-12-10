@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One cart, every app · Arjun Menon</title>
+<meta name="description" content="A product study of the Bro app, which compares quick commerce, shopping and rides in one place: why it worked for me, and what I would build next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Same template as order-rescue.html: statement left + playable basket right, then label-left rows. */
+:root{
+  --bg:#E8E6D4; --surface:#F8F6EC; --fg:#3A1822; --muted:#6B5550; --line:#CFCBB2;
+  --accent:#6A2D3C; --map:#F1EEDD; --road:#D8D3BA; --bad:#B23A2E; --good:#52642A;
+  --f-display:"Unbounded", system-ui, sans-serif;
+  --f-body:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.mark{font:800 18px/1 var(--f-display);letter-spacing:-.02em;text-decoration:none;color:var(--fg)}
+.top a:last-child{font-size:14px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:32px 72px}
+h1{font-size:clamp(30px,4.1vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.035em}
+.brand{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:500 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.brand img{display:block;width:auto}
+.lede{font-size:19px;max-width:32em;margin:24px 0}
+.status{color:var(--muted);font-size:15px;max-width:34em;margin:0}
+
+
+.cap{font-size:14px;color:var(--muted);margin:10px 4px 0}
+/* playable basket */
+.play{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
+.ask{padding:16px 20px;border-bottom:1px solid var(--line);font-size:15px;color:var(--muted)}
+.ask b{color:var(--fg);font-weight:600}
+.modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.modes button{font:600 14px/1.2 var(--f-body);min-height:48px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;padding:0 8px}
+.modes button:first-child{border-left:0}
+.modes button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.modes button:focus-visible{outline-offset:-4px}
+.bag{width:100%;margin:0;font-size:15px}
+.bag th,.bag td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.bag th{font-size:12px;font-family:var(--f-mono);font-weight:500}
+.bag td{font-weight:400}
+.bag td:first-child{font-weight:600;padding-left:20px}
+.bag td.n{text-align:right;font-family:var(--f-mono);font-size:14px;color:var(--muted)}
+.bag td.n.on{color:var(--fg);font-weight:500;background:color-mix(in srgb,var(--good) 18%,transparent)}
+.bag th.n{text-align:right}
+.bag td:last-child,.bag th:last-child{padding-right:20px}
+.out{color:var(--muted)}
+.tot{padding:16px 20px;min-height:150px}
+.tot strong{display:block;font-size:19px;line-height:1.35}
+.tot p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.pay{margin-top:14px;font:600 15px/1 var(--f-body);min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.pay:disabled{opacity:.6;cursor:default}
+.signs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font:500 14px/1.4 var(--f-mono)}
+.signs li{color:var(--muted)}
+.signs li.ok{color:var(--good)}
+.signs li.now{color:var(--fg)}
+
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;padding-block:48px;border-top:1px solid var(--line)}
+.row h2{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.row>div{max-width:43em;min-width:0}
+.row p{margin:0 0 16px}
+.row p:last-child,.row ul:last-child,.row table:last-child,.row ol:last-child{margin-bottom:0}
+.row ul,.row ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:16px}
+th{font-size:14px;font-weight:600;color:var(--muted)}
+th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+td:first-child{font-weight:600}
+.sum{font:700 clamp(19px,2.3vw,25px)/1.4 var(--f-display);letter-spacing:-.02em;margin-bottom:12px!important}
+.edge td:first-child{width:36%}
+.edge tbody+tbody th{padding-top:28px}
+.edge th{color:var(--accent);font-size:16px}
+footer{padding-block:28px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer p{margin:0 0 6px;max-width:60em}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:16px 48px}
+  .row{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:36px}
+}
+@media (max-width:420px){.bag th,.bag td{padding:9px 6px}.bag td:first-child{padding-left:14px}.bag td:last-child,.bag th:last-child{padding-right:14px}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="mark" href="index.html">Arjun Menon</a>
+  <a href="index.html">Back to portfolio</a>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="brand">Case study <span aria-hidden="true">·</span> <img src="logo-bro.svg" alt="Bro app" height="22"></p>
+      <h1>The best app was the one that let me skip the others.</h1>
+      <p class="lede">My chef was waiting on a few groceries for dinner, and they were spread across quick commerce apps. The Bro app compared them in one place, by price and by speed. This is why that worked, and what I'd build next.</p>
+      <p class="status">Self-initiated study of a product I used, December 2026. Not affiliated with the Bro app.</p>
+    </div>
+    <div>
+      <div class="play">
+        <div class="ask">Chef needs these for dinner. <b>Arrival matters more than price.</b></div>
+        <div class="modes" role="group" aria-label="How to compare">
+          <button type="button" id="m-cheap" aria-pressed="false">Cheapest</button>
+          <button type="button" id="m-fast" aria-pressed="true">Need it in 15 min</button>
+        </div>
+        <table class="bag">
+          <thead><tr><th>Item</th><th class="n">App A</th><th class="n">App B</th><th class="n">App C</th></tr></thead>
+          <tbody id="rows"></tbody>
+          <tbody><tr><td>Fee</td><td class="n" id="fA"></td><td class="n" id="fB"></td><td class="n" id="fC"></td></tr><tr><td>Arrives</td><td class="n" id="eA"></td><td class="n" id="eB"></td><td class="n" id="eC"></td></tr></tbody>
+        </table>
+        <div class="tot" aria-live="polite">
+          <strong id="t"></strong><p id="d"></p>
+          <button type="button" class="pay" id="pay">Place orders</button>
+          <ol class="signs" id="signs" hidden></ol>
+        </div>
+      </div>
+      <p class="cap">Switch the goal, then place the orders. Prices, fees and times are illustrative.</p>
+    </div>
+  </div>
+
+  <section class="row">
+    <h2>What happened</h2>
+    <div>
+      <p>My chef was waiting to cook dinner and needed a few items. The quickest app for one item wasn't the quickest for another, so normally I'd open several apps and check each one.</p>
+      <p>The Bro app showed every app side by side, with the price, the delivery time and the fees. I placed all the orders at once. The payments then came one by one, like signing each step of a crypto bridge. That didn't bother me, because each step was clear and nothing was hidden.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why it worked</h2>
+    <div>
+      <p class="sum">I wasn't shopping for the lowest price. I was shopping for dinner on time.</p>
+      <ul>
+        <li><strong>One question instead of four apps.</strong> The real saving was the time spent switching apps, not the money.</li>
+        <li><strong>The full cost, not the shelf price.</strong> Fees were shown next to prices, so a cheap item with a big fee didn't fool me.</li>
+        <li><strong>Time as a choice, next to price.</strong> I could pay a little more to get it sooner, and see exactly how much more.</li>
+        <li><strong>Honest checkout.</strong> Separate payments were slower, but I always knew which app I was paying and for what.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why one payment per app</h2>
+    <div>
+      <p>Each app sells the goods, so each app takes its own payment and owns its own refunds. That's my reading as a payments PM, not something the Bro app has published.</p>
+      <p>One combined payment would mean the app collects the money and pays each app. In India that needs RBI authorisation as a payment aggregator, and it would then own every refund and dispute. Paying one by one keeps the app out of the money flow. For an early product, that's the right trade.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Plug and play, with a catch</h2>
+    <div>
+      <p>The Bro app doesn't run stores or riders. It sits on top of the apps, so adding a new app is mostly integration work. That's why it can cover groceries, shopping and rides in one place.</p>
+      <p>The same thing is its biggest risk. The app depends on apps it doesn't control. They can change prices, block access or limit what it can see. Other apps also compare prices, such as <a href="https://www.moneylife.in/article/compare-prices-quick-compare-across-quick-commerce/76811.html">Quick Compare</a> for groceries and <a href="https://justbobit.com/">bob</a> for rides. Its edge is covering everything in one place, and that's easy to copy.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why would the apps allow this?</h2>
+    <div>
+      <p class="sum">The Bro app sends them orders, but it also teaches users to shop around.</p>
+      <table>
+        <thead><tr><th>Effect</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Good</td><td>Extra orders they didn't pay to win, including from people who don't use their app.</td></tr>
+          <tr><td>Bad</td><td>Users stop opening their app, so they lose the home screen, ads and impulse buys. Their margin shrinks when every price sits next to a rival's.</td></tr>
+        </tbody>
+      </table>
+      <p>The leaders have the most to lose, so they're the most likely to block the app or limit what it can see. Smaller apps gain the most, so they're the most likely to partner.</p>
+      <p>So the app's lasting edge isn't the price list. It's owning the moment someone decides to order. If it becomes the habit, the apps need it more than it needs any single one of them. Formal partnerships with smaller apps would protect it from a block by the leaders.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>What I'd build next</h2>
+    <div>
+      <table>
+        <thead><tr><th>Idea</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>"Need it by" time</td><td>Let me enter "by 8:15 PM" and rank by arrival time. My real goal was a deadline, not a speed.</td></tr>
+          <tr><td>Split cost shown plainly</td><td>"Splitting saves 7 minutes and costs ₹66 more." Every extra app adds a delivery fee.</td></tr>
+          <tr><td>Payment progress</td><td>"2 of 3 paid" across the steps, so a long checkout never feels stuck.</td></tr>
+          <tr><td>Recheck before paying</td><td>Confirm price and stock again at payment, so the order matches what I compared.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Edge cases</h2>
+    <div>
+      <table class="edge">
+<tbody><tr><th colspan="2" scope="rowgroup">Checkout</th></tr><tr><td>One payment fails</td><td>Don't cancel the paid orders on your own. Ask: retry, move the item to another app, or skip it.</td></tr><tr><td>Item sells out after another app is paid</td><td>Offer the same item from the next fastest app, with the new time and fee.</td></tr><tr><td>Price changes after comparing</td><td>Show the new price before payment, not after.</td></tr></tbody>
+<tbody><tr><th colspan="2" scope="rowgroup">Comparison</th></tr><tr><td>Different pack sizes</td><td>Compare price per unit, not per pack.</td></tr><tr><td>Memberships and coupons</td><td>A member's price on one app may beat the shown price. Use the user's real price where possible.</td></tr><tr><td>Delivery time slips</td><td>Learn each app's real arrival times, not only its promises.</td></tr></tbody>
+<tbody><tr><th colspan="2" scope="rowgroup">Support</th></tr><tr><td>Who handles a missing item</td><td>Tell the user up front: each app handles its own refunds, and link to the right one.</td></tr><tr><td>Account sign-in expires</td><td>Ask the user to sign in again before checkout, not partway through it.</td></tr><tr><td>Outside Bengaluru</td><td>The app covers one city today. Say so before sign-up, not after.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>How I'd test it</h2>
+    <div>
+      <p><strong>Hypothesis:</strong> when users can rank by "need it by", more orders arrive on time, and users come back more.</p>
+      <ol>
+        <li><strong>One week, split users at random.</strong> Half see the cheapest option first, as today. Half can set a "need it by" time and see options ranked by arrival.</li>
+        <li><strong>Log the deadline.</strong> Record the time each user asked for, so on-time delivery can be measured, not guessed.</li>
+      </ol>
+      <p><strong>Main metric:</strong> share of orders that arrive before the user's deadline.</p>
+      <p><strong>Business check:</strong> repeat orders within 14 days.</p>
+      <p><strong>Guardrails:</strong> average basket cost, orders where price or stock changed at checkout, and checkouts left half paid.</p>
+      <p><strong>Decision:</strong> ship if on-time orders rise and repeat use doesn't fall, even if baskets cost a little more.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Caveats</h2>
+    <div>
+      <ul>
+        <li><strong>One order, one city.</strong> I used the Bro app once, for quick commerce in Bengaluru. I haven't tried its shopping or ride features.</li>
+        <li><strong>I don't know how it works inside.</strong> How the app reads prices and places orders isn't public.</li>
+        <li><strong>The business model isn't public.</strong> Its site links to affiliates, so commissions are likely, but that's a guess.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why a payments PM cares</h2>
+    <div>
+      <p>The Bro app does for groceries what payout routing does for money. At ScallopX I set the rules for switching payout routes on cost, speed and failure. The app makes the same trade for each item in a basket, and lets the user make the final call.</p>
+      <p>Not every case study needs a failure. When something works this smoothly, it's worth asking why.</p>
+    </div>
+  </section>
+
+<footer><p>Based on one personal order and the Bro app's public website. Its internal systems and numbers are not public.</p><p>© 2026 Arjun Menon</p></footer>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  // prices per app [A,B,C]; null = not available
+  var items=[['Tomatoes 500 g',[34,26,30]],['Paneer 200 g',[95,88,null]],['Fresh cream',[null,62,65]],['Coriander',[12,9,10]]];
+  var fee=[35,15,25], eta=[9,19,12], name=['App A','App B','App C'];
+  // which app each item comes from, per mode
+  var plan={cheap:[1,1,1,1], fast:[0,0,2,0]};
+  var mode='fast';
+  function render(){
+    var p=plan[mode], used={}, sum=0, late=0;
+    $('rows').innerHTML=items.map(function(it,i){
+      return '<tr><td>'+it[0]+'</td>'+it[1].map(function(v,a){
+        var on=p[i]===a; if(on){used[a]=1;sum+=v}
+        return '<td class="n'+(on?' on':'')+'">'+(v===null?'<span class="out">none</span>':'₹'+v)+'</td>'}).join('')+'</tr>'}).join('');
+    [0,1,2].forEach(function(a){var L='ABC'[a],c='n'+(used[a]?' on':'');$('f'+L).textContent='₹'+fee[a];$('e'+L).textContent=eta[a]+' min';$('f'+L).className=c;$('e'+L).className=c});
+    var apps=Object.keys(used).map(Number);
+    apps.forEach(function(a){sum+=fee[a];late=Math.max(late,eta[a])});
+    $('t').textContent='₹'+sum+' · all here in '+late+' min';
+    $('d').textContent=mode==='fast'
+      ?'Two apps, two payments. ₹66 more than the cheapest option, and dinner starts 7 minutes sooner.'
+      :'One app, one payment. Cheapest, but it arrives in 19 minutes, after the chef\'s deadline.';
+    $('signs').hidden=true;$('pay').disabled=false;$('pay').textContent='Place '+(apps.length>1?apps.length+' orders':'order');
+    $('pay').dataset.apps=apps.join(',');
+    $('m-cheap').setAttribute('aria-pressed',mode==='cheap');$('m-fast').setAttribute('aria-pressed',mode==='fast');
+  }
+  $('m-cheap').addEventListener('click',function(){mode='cheap';render()});
+  $('m-fast').addEventListener('click',function(){mode='fast';render()});
+  $('pay').addEventListener('click',function(){
+    var apps=$('pay').dataset.apps.split(',').map(Number), ol=$('signs'), i=0;
+    var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ol.innerHTML=apps.map(function(a){return '<li>'+name[a]+': waiting</li>'}).join('');
+    ol.hidden=false;$('pay').disabled=true;
+    (function next(){
+      var li=ol.children;
+      if(i>0){li[i-1].className='ok';li[i-1].textContent=name[apps[i-1]]+': paid ✓ ('+(i)+' of '+apps.length+')'}
+      if(i===apps.length){$('pay').textContent='All orders placed';return}
+      li[i].className='now';li[i].textContent=name[apps[i]]+': approve payment…';i++;
+      setTimeout(next,still?0:900);
+    })();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
